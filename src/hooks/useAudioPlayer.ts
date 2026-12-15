@@ -3,11 +3,7 @@ import { Song, RepeatMode } from "../types/player";
 import { formatTrackDuration } from "../utils/duration";
 import { useVolumeControl } from "./useVolumeControl";
 import { useProgressDrag } from "./useProgressDrag";
-
-// Report progress to the context only when it moves by at least this many
-// percentage points, so timeupdate (which fires several times a second)
-// doesn't re-render every context consumer.
-const PROGRESS_REPORT_STEP = 1;
+import { displayProgressFor, useProgressReporter } from "./useProgressReporter";
 
 interface UseAudioPlayerProps {
   currentSong: Song | null;
@@ -50,7 +46,7 @@ export function useAudioPlayer({
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
-  const lastReportedProgressRef = useRef(0);
+  const { report: reportProgress, reset: resetReportedProgress } = useProgressReporter(onSeek);
 
   const {
     volume,
@@ -75,10 +71,10 @@ export function useAudioPlayer({
       const targetTime = (newProgress / 100) * duration;
       audioRef.current.currentTime = targetTime;
       setCurrentTime(targetTime);
-      lastReportedProgressRef.current = newProgress;
+      resetReportedProgress(newProgress);
       onSeek(newProgress);
     },
-    [duration, currentSong, onSeek]
+    [duration, currentSong, onSeek, resetReportedProgress]
   );
 
   const { isDragging, dragProgress, handleProgressPointerDown } = useProgressDrag(
@@ -96,7 +92,7 @@ export function useAudioPlayer({
     setIsLoading(true);
     setCurrentTime(0);
     setDuration(0);
-    lastReportedProgressRef.current = 0;
+    resetReportedProgress();
     const resumeProgress = onRequestResumeProgressRef.current?.(currentSong.id) ?? 0;
     audio.src = streamUrl;
     audio.load();
@@ -118,7 +114,7 @@ export function useAudioPlayer({
       audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
       audio.removeEventListener("loadeddata", handleLoadedData);
     };
-  }, [currentSong, onRequestStreamUrl, handlePlayFailure]);
+  }, [currentSong, onRequestStreamUrl, handlePlayFailure, resetReportedProgress]);
 
   // Play/pause
   useEffect(() => {
@@ -160,14 +156,7 @@ export function useAudioPlayer({
       setCurrentTime((prev) =>
         Math.floor(prev) === Math.floor(audio.currentTime) ? prev : audio.currentTime
       );
-      const total = isFinite(audio.duration) ? audio.duration : 0;
-      if (total > 0) {
-        const pct = (audio.currentTime / total) * 100;
-        if (Math.abs(pct - lastReportedProgressRef.current) >= PROGRESS_REPORT_STEP) {
-          lastReportedProgressRef.current = pct;
-          onSeek(pct);
-        }
-      }
+      reportProgress(audio.currentTime, isFinite(audio.duration) ? audio.duration : 0);
     };
     const onError = () => setIsLoading(false);
     const onCanPlay = () => setIsLoading(false);
@@ -191,7 +180,7 @@ export function useAudioPlayer({
       audio.removeEventListener("waiting", onWaiting);
       audio.removeEventListener("playing", onPlaying);
     };
-  }, [isDragging, onSeek, onNext]);
+  }, [isDragging, reportProgress, onNext]);
 
   // Volume
   useEffect(() => {
@@ -207,11 +196,7 @@ export function useAudioPlayer({
     }
   }, [repeatMode]);
 
-  const displayProgress = isDragging
-    ? dragProgress
-    : duration > 0
-      ? (currentTime / duration) * 100
-      : 0;
+  const displayProgress = displayProgressFor(isDragging, dragProgress, currentTime, duration);
 
   return {
     audioRef,

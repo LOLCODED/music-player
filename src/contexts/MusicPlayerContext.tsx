@@ -16,6 +16,8 @@ import { recordSongPlay, recordPlaylistPlay } from "../utils/recentlyPlayed";
 import { useMediaSession } from "../hooks/useMediaSession";
 import { useStreamSource } from "../hooks/useStreamSource";
 import { usePlaybackPersistence } from "../hooks/usePlaybackPersistence";
+import { useNativeQueueSync } from "../hooks/useNativeQueueSync";
+import { NativePlayer, isNativePlayback } from "../services/NativePlayerPlugin";
 import type { PlaybackSnapshot } from "../utils/playbackSnapshot";
 
 export type { RepeatMode } from "../types/player";
@@ -81,6 +83,7 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
   children,
 }) => {
   const { subsonicService } = useAuth();
+  const [nativePlayback] = useState(isNativePlayback);
 
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
   const [currentAlbum, setCurrentAlbum] = useState<SubsonicAlbum | null>(null);
@@ -114,6 +117,7 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
         albumName: song.album || album?.name,
         albumId: album?.id ?? song.parent,
         albumArtUrl: coverArt ? getCoverArtUrl(coverArt) : undefined,
+        duration: song.duration,
       };
     },
     [getCoverArtUrl]
@@ -235,7 +239,13 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
     [currentPlaylist, currentIndex, currentAlbum, currentSourcePath, shuffle, repeatMode]
   );
 
-  const clearSavedPlayback = usePlaybackPersistence(queueSnapshot, progress, restoreSnapshot);
+  // On iOS the native player restores the queue itself (see useNativeQueueSync).
+  const clearSavedPlayback = usePlaybackPersistence(
+    queueSnapshot,
+    progress,
+    restoreSnapshot,
+    !nativePlayback
+  );
 
   const stop = useCallback(() => {
     setCurrentSong(null);
@@ -340,8 +350,15 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
     ]
   );
 
-  const skipNext = useCallback(() => stepThroughOrder(1), [stepThroughOrder]);
-  const skipPrevious = useCallback(() => stepThroughOrder(-1), [stepThroughOrder]);
+  // The native player owns the order on iOS and reports the new track back.
+  const skipNext = useCallback(
+    () => (nativePlayback ? void NativePlayer.next().catch(() => {}) : stepThroughOrder(1)),
+    [nativePlayback, stepThroughOrder]
+  );
+  const skipPrevious = useCallback(
+    () => (nativePlayback ? void NativePlayer.previous().catch(() => {}) : stepThroughOrder(-1)),
+    [nativePlayback, stepThroughOrder]
+  );
 
   const setProgress = useCallback((newProgress: number) => {
     if (!isNaN(newProgress) && newProgress >= 0 && newProgress <= 100) {
@@ -354,14 +371,61 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
     [currentSong]
   );
 
+  // The native player queues the next song itself, so only the web player preloads.
   const getStreamUrl = useStreamSource(
     subsonicService,
     currentSong?.id ?? null,
-    isPlaying,
+    isPlaying && !nativePlayback,
     peekNextSongId
   );
 
-  useMediaSession(currentSong, isPlaying, { togglePlayPause, skipNext, skipPrevious });
+  const buildNativeTrack = useCallback(
+    (song: SubsonicSong) => {
+      const playable = buildPlayableSong(song, currentAlbum ?? undefined);
+      return {
+        id: song.id,
+        url: getStreamUrl(song.id),
+        title: playable.title,
+        artist: playable.artist,
+        album: playable.albumName,
+        artworkUrl: playable.albumArtUrl,
+        duration: song.duration,
+        payload: JSON.stringify(song),
+      };
+    },
+    [buildPlayableSong, currentAlbum, getStreamUrl]
+  );
+
+  const adoptNativeQueue = useCallback(
+    (snapshot: PlaybackSnapshot, order: number[], playing: boolean) => {
+      restoreSnapshot(snapshot);
+      shuffleOrderRef.current = order;
+      setIsPlaying(playing);
+    },
+    [restoreSnapshot]
+  );
+
+  useNativeQueueSync({
+    // Wait for sign-in so a restored queue gets its cover art URLs.
+    enabled: nativePlayback && !!subsonicService,
+    playlist: currentPlaylist,
+    currentIndex,
+    isPlaying,
+    repeatMode,
+    meta: { album: currentAlbum, sourcePath: currentSourcePath, shuffle },
+    playbackOrder,
+    buildTrack: buildNativeTrack,
+    onAdopt: adoptNativeQueue,
+    onTrackChanged: jumpToIndex,
+    onPlayingChanged: setIsPlaying,
+  });
+
+  // The native player publishes itself to the lock screen on iOS.
+  useMediaSession(nativePlayback ? null : currentSong, isPlaying, {
+    togglePlayPause,
+    skipNext,
+    skipPrevious,
+  });
 
   const value = useMemo<MusicPlayerContextType>(
     () => ({

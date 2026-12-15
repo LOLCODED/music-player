@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Song, QueueEntry, PlayerVariantProps, RepeatMode } from "../../types/player";
 import { useSettings } from "../../contexts/SettingsContext";
 import { useAudioPlayer } from "../../hooks/useAudioPlayer";
+import { useNativeAudioPlayer } from "../../hooks/useNativeAudioPlayer";
+import { isNativePlayback } from "../../services/NativePlayerPlugin";
 import { useIsDesktop } from "../../hooks/useIsDesktop";
 import PlayerDesktop from "./PlayerDesktop";
 import PlayerMini from "./PlayerMini";
@@ -11,6 +13,10 @@ import PlayerPanel from "./PlayerPanel";
 import PlayerFloater from "./PlayerFloater";
 
 const FLOATER_POSITION_PREFIX = "floater-";
+
+// Fixed for the lifetime of the app, so choosing the hook here keeps hook order stable.
+const NATIVE_PLAYBACK = isNativePlayback();
+const useAudioEngine = NATIVE_PLAYBACK ? useNativeAudioPlayer : useAudioPlayer;
 
 interface PlayerProps {
   currentSong: Song | null;
@@ -62,7 +68,7 @@ const Player: React.FC<PlayerProps> = ({
     if (isPlaying) onPlayPause();
   }, [isPlaying, onPlayPause]);
 
-  const audioState = useAudioPlayer({
+  const audioState = useAudioEngine({
     currentSong,
     isPlaying,
     repeatMode,
@@ -168,7 +174,7 @@ const Player: React.FC<PlayerProps> = ({
 
   return (
     <>
-      <audio ref={audioState.audioRef} preload="metadata" />
+      {!NATIVE_PLAYBACK && <audio ref={audioState.audioRef} preload="metadata" />}
       {variant}
     </>
   );

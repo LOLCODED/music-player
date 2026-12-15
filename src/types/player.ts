@@ -9,6 +9,7 @@ export interface Song {
   albumName?: string;
   albumId?: string;
   albumArtUrl?: string;
+  duration?: number;
 }
 
 export interface QueueEntry {

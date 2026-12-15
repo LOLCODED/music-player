@@ -4,14 +4,14 @@ import CarPlay
 final class CarPlayArtworkLoader {
     private let cache = NSCache<NSURL, UIImage>()
 
-    func load(_ url: URL, completion: @escaping (UIImage) -> Void) {
+    func load(_ url: URL, fitting size: CGSize = CPListItem.maximumImageSize, completion: @escaping (UIImage) -> Void) {
         if let cached = cache.object(forKey: url as NSURL) {
             completion(cached)
             return
         }
         URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
             guard let data, let image = UIImage(data: data) else { return }
-            let resized = Self.fit(image, in: CPListItem.maximumImageSize)
+            let resized = Self.fit(image, in: size)
             DispatchQueue.main.async {
                 self?.cache.setObject(resized, forKey: url as NSURL)
                 completion(resized)

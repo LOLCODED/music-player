@@ -7,5 +7,6 @@ final class CascadeBridgeViewController: CAPBridgeViewController {
 
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(CarPlayPlugin())
+        bridge?.registerPluginInstance(NativePlayerPlugin())
     }
 }

@@ -21,6 +21,10 @@
 		092F478A6845779C5BAD703E /* CarPlayPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F34FD86A0B262DAEE65283B /* CarPlayPlugin.swift */; };
 		302F0E0B590B8FDC4F361DA2 /* CarPlayArtworkLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC2E27FE20B2C1CADB3B7FB3 /* CarPlayArtworkLoader.swift */; };
 		3792A5895EC8168A66F84BFC /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE46783A40CB77A4AB77A014 /* CarPlaySceneDelegate.swift */; };
+		FA6BBE2C9AEC795D97694AB9 /* NativePlayerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 276C6D830527189114D99390 /* NativePlayerState.swift */; };
+		CD8D3B258A3AF1F0F4382C3B /* NativePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84FE3E8178A9E87EF62A171C /* NativePlayer.swift */; };
+		33AB7B42CA23A830071FD531 /* NowPlayingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23CD2028DE6952230A983AA4 /* NowPlayingController.swift */; };
+		E31889036ED514CE8A22A8A5 /* NativePlayerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A6A1556560D01A983734044 /* NativePlayerPlugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,6 +44,10 @@
 		DC2E27FE20B2C1CADB3B7FB3 /* CarPlayArtworkLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayArtworkLoader.swift; sourceTree = "<group>"; };
 		AE46783A40CB77A4AB77A014 /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
 		31D03A6EDB916C7917D2E836 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		276C6D830527189114D99390 /* NativePlayerState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePlayerState.swift; sourceTree = "<group>"; };
+		84FE3E8178A9E87EF62A171C /* NativePlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePlayer.swift; sourceTree = "<group>"; };
+		23CD2028DE6952230A983AA4 /* NowPlayingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingController.swift; sourceTree = "<group>"; };
+		0A6A1556560D01A983734044 /* NativePlayerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePlayerPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -75,6 +83,10 @@
 			children = (
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
+				276C6D830527189114D99390 /* NativePlayerState.swift */,
+				84FE3E8178A9E87EF62A171C /* NativePlayer.swift */,
+				23CD2028DE6952230A983AA4 /* NowPlayingController.swift */,
+				0A6A1556560D01A983734044 /* NativePlayerPlugin.swift */,
 				7B1E20E46720B51E5C9652D4 /* CascadeBridgeViewController.swift */,
 				ABBACA0E061E8E40BF09588A /* SceneDelegate.swift */,
 				CF808776838C6B6AC0EE6426 /* CarPlayLibrary.swift */,
@@ -174,6 +186,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
+				FA6BBE2C9AEC795D97694AB9 /* NativePlayerState.swift in Sources */,
+				CD8D3B258A3AF1F0F4382C3B /* NativePlayer.swift in Sources */,
+				33AB7B42CA23A830071FD531 /* NowPlayingController.swift in Sources */,
+				E31889036ED514CE8A22A8A5 /* NativePlayerPlugin.swift in Sources */,
 				B8C1D3388040018BAFE05BBF /* CascadeBridgeViewController.swift in Sources */,
 				6FE917A134580F255A4A3956 /* SceneDelegate.swift in Sources */,
 				E3FDE994F1DE21AA3AF50DBF /* CarPlayLibrary.swift in Sources */,

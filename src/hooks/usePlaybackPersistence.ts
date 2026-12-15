@@ -12,13 +12,15 @@ import {
 
 /**
  * Keeps the queue and position across app launches, per connection: restores
- * the saved state once signed in, then saves every change. Returns a function
+ * the saved state once signed in (unless another source restores it), then
+ * saves every change. Returns a function
  * that forgets the saved state.
  */
 export function usePlaybackPersistence(
   queue: PlaybackQueueSnapshot | null,
   progress: number,
-  restore: (snapshot: PlaybackSnapshot) => void
+  restore: (snapshot: PlaybackSnapshot) => void,
+  restoreEnabled = true
 ) {
   const { subsonicService, subsonicConfig } = useAuth();
   const connection = subsonicConfig
@@ -39,9 +41,9 @@ export function usePlaybackPersistence(
   useEffect(() => {
     if (!connection || !subsonicService || restoredConnection === connection) return;
     const snapshot = loadPlaybackSnapshot(connection);
-    if (snapshot && !hasQueueRef.current) restoreRef.current(snapshot);
+    if (restoreEnabled && snapshot && !hasQueueRef.current) restoreRef.current(snapshot);
     setRestoredConnection(connection);
-  }, [connection, subsonicService, restoredConnection]);
+  }, [connection, subsonicService, restoredConnection, restoreEnabled]);
 
   useEffect(() => {
     if (ready && connection && queue) savePlaybackQueue(connection, queue);
