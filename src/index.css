@@ -1836,3 +1836,12 @@ button.saved-server-info:disabled { cursor: default; }
 .offline-banner-retry:disabled { color: var(--fg-dim); }
 .app-content { --offline-banner-height: 34px; }
 .app-content.is-offline .page-layer { top: var(--offline-banner-height); }
+
+/* Song row actions: inline on wide screens, behind a "more" button on phones */
+.track-row-inline-actions { display: contents; }
+.track-row-menu { display: none; }
+@media (max-width: 767px), (max-height: 499px) {
+  .track-row-inline-actions:not(.is-only) { display: none; }
+  .track-row-menu { display: contents; }
+  .track-row.header .track-row-actions { width: 44px; }
+}

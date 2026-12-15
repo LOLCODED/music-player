@@ -21,6 +21,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import Toast from "../components/Toast";
 import DownloadCollectionButton from "../components/DownloadCollectionButton";
 import SongDownloadButton from "../components/SongDownloadButton";
+import SongActionsMenu from "../components/SongActionsMenu";
 import { useKeepPlaylistInSync } from "../contexts/DownloadsContext";
 
 const PlaylistDetailsPage: React.FC = () => {
@@ -164,6 +165,23 @@ const PlaylistDetailsPage: React.FC = () => {
                           </button>
                         )}
                       </>
+                    }
+                    menu={
+                      <SongActionsMenu
+                        song={song}
+                        starred={starred}
+                        onToggleStar={() => toggleStar(song.id, "song", starred)}
+                        items={
+                          isOffline
+                            ? []
+                            : [{
+                                label: "Remove from playlist",
+                                Icon: Trash2,
+                                danger: true,
+                                onSelect: () => setConfirmRemove({ song, index }),
+                              }]
+                        }
+                      />
                     }
                   />
                 );

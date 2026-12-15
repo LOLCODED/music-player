@@ -23,9 +23,9 @@ export function useStarToggle(
       id: string,
       type: StarableType,
       currentlyStarred: boolean,
-      e: React.MouseEvent
+      e?: React.MouseEvent
     ) => {
-      e.stopPropagation();
+      e?.stopPropagation();
       if (!subsonicService) return;
       setOverrides((prev) => new Map(prev).set(id, !currentlyStarred));
       try {

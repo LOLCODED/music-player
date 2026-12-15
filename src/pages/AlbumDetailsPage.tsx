@@ -1,5 +1,5 @@
 import React from "react";
-import { Play, Repeat, Repeat1, Shuffle, Star } from "lucide-react";
+import { ListPlus, Play, Repeat, Repeat1, Shuffle, Star } from "lucide-react";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useMusicPlayer } from "../contexts/MusicPlayerContext";
@@ -16,6 +16,7 @@ import TrackRow from "../components/TrackRow";
 import AddToPlaylistButton from "../components/AddToPlaylistButton";
 import DownloadCollectionButton from "../components/DownloadCollectionButton";
 import SongDownloadButton from "../components/SongDownloadButton";
+import SongActionsMenu from "../components/SongActionsMenu";
 import Toast from "../components/Toast";
 
 const AlbumDetailsPage: React.FC = () => {
@@ -127,6 +128,14 @@ const AlbumDetailsPage: React.FC = () => {
                           onClick={() => openAddToPlaylist(song)}
                         />
                       </>
+                    }
+                    menu={
+                      <SongActionsMenu
+                        song={song}
+                        starred={starred}
+                        onToggleStar={() => toggleStar(song.id, "song", starred)}
+                        items={[{ label: "Add to playlist", Icon: ListPlus, onSelect: () => openAddToPlaylist(song) }]}
+                      />
                     }
                   />
                 );

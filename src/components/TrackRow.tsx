@@ -13,6 +13,8 @@ interface TrackRowProps {
   onClick: () => void;
   onToggleStar: (e: React.MouseEvent) => void;
   trailingAction?: React.ReactNode;
+  // Replaces the star and trailing action on phones, where there's no room for both.
+  menu?: React.ReactNode;
 }
 
 const TrackRow = React.memo(function TrackRow({
@@ -26,6 +28,7 @@ const TrackRow = React.memo(function TrackRow({
   onClick,
   onToggleStar,
   trailingAction,
+  menu,
 }: TrackRowProps) {
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -60,14 +63,17 @@ const TrackRow = React.memo(function TrackRow({
       <span className="track-row-time">
         {durationSeconds != null ? formatTrackDuration(durationSeconds) : ""}
       </span>
-      <button
-        className={`btn-icon track-row-action${starred ? " starred" : ""}`}
-        onClick={onToggleStar}
-        aria-label={starred ? "Remove from favorites" : "Add to favorites"}
-      >
-        <Star size={13} fill={starred ? "currentColor" : "none"} />
-      </button>
-      {trailingAction}
+      <span className={menu ? "track-row-inline-actions" : "track-row-inline-actions is-only"}>
+        <button
+          className={`btn-icon track-row-action${starred ? " starred" : ""}`}
+          onClick={onToggleStar}
+          aria-label={starred ? "Remove from favorites" : "Add to favorites"}
+        >
+          <Star size={13} fill={starred ? "currentColor" : "none"} />
+        </button>
+        {trailingAction}
+      </span>
+      {menu && <span className="track-row-menu">{menu}</span>}
     </div>
   );
 });

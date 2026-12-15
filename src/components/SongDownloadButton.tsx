@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { CircleAlert, CircleCheck, Download } from "lucide-react";
 import type { SubsonicSong } from "../types/subsonic";
-import { useDownloads, useOfflineLibrary, useSongDownloadStatus } from "../contexts/DownloadsContext";
-import { collectionsContaining } from "../utils/offlineIndex";
-import ActionSheet, { type ActionSheetSection } from "./ActionSheet";
+import { useDownloads, useSongDownloadStatus } from "../contexts/DownloadsContext";
+import { useSongDownloadSections } from "../hooks/useSongDownloadSections";
+import ActionSheet from "./ActionSheet";
 import DownloadProgressIcon from "./DownloadProgressIcon";
 
 interface SongDownloadButtonProps {
@@ -19,19 +19,7 @@ const LABELS = {
 } as const;
 
 const SongDownloadSheet: React.FC<{ song: SubsonicSong; onClose: () => void }> = ({ song, onClose }) => {
-  const { removeSong, retryFailed } = useDownloads();
-  const { library } = useOfflineLibrary();
-  const status = useSongDownloadStatus(song.id);
-  const containing = library ? collectionsContaining(library, song.id) : [];
-  const sections: ActionSheetSection[] = [];
-  if (status === "failed") sections.push({ items: [{ label: "Retry download", onSelect: () => void retryFailed() }] });
-  if (!containing.length) {
-    const label = status === "downloaded" ? "Remove download" : "Cancel download";
-    sections.push({ items: [{ label, danger: true, onSelect: () => void removeSong(song.id) }] });
-  } else {
-    const names = containing.map((c) => `“${c.item.name}”`).join(", ");
-    sections.push({ label: `Kept with ${names}. Remove that download to delete this song.`, items: [] });
-  }
+  const sections = useSongDownloadSections(song);
   return <ActionSheet title={song.title} sections={sections} onClose={onClose} />;
 };
 
