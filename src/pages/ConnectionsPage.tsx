@@ -118,9 +118,12 @@ const ConnectionsPage: React.FC = () => {
               <div className="saved-server-name">Current connection</div>
               <div className="saved-server-url">{subsonicConfig.serverUrl} · {subsonicConfig.username}</div>
             </div>
-            <button className="btn" onClick={() => setShowSaveDialog(true)}>
-              Save
-            </button>
+            {/* Opened offline from the login page, there are no credentials to save. */}
+            {subsonicConfig.token && (
+              <button className="btn" onClick={() => setShowSaveDialog(true)}>
+                Save
+              </button>
+            )}
           </div>
         )}
         {connections.map((connection) => (

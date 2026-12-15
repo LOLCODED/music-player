@@ -57,6 +57,30 @@ export function downloadedSongs(state: OfflineState, library: OfflineLibrary | u
     .map((entry) => entry.song);
 }
 
+export interface DownloadedLibrary {
+  connection: string;
+  serverUrl: string;
+  username: string;
+  songCount: number;
+}
+
+// Connection keys are "serverUrl|username" (see connectionKey).
+function splitConnection(connection: string): { serverUrl: string; username: string } {
+  const separator = connection.indexOf("|");
+  return { serverUrl: connection.slice(0, separator), username: connection.slice(separator + 1) };
+}
+
+/** Every account with music on this device, whether or not it's signed in. */
+export function downloadedLibraries(state: OfflineState): DownloadedLibrary[] {
+  return Object.entries(state.index.libraries)
+    .map(([connection, library]) => ({
+      connection,
+      ...splitConnection(connection),
+      songCount: downloadedSongs(state, library).length,
+    }))
+    .filter((library) => library.songCount > 0);
+}
+
 export function localFileUrl(state: OfflineState, file: string): string | undefined {
   return file in state.files && state.root ? `${state.root}${file}` : undefined;
 }

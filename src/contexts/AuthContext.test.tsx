@@ -5,13 +5,25 @@ import { API_VERSION, APP_NAME, SubsonicConfig } from "../config/subsonic";
 
 const CONFIG_STORAGE_KEY = "subsonicConfig";
 
-const downloads = vi.hoisted(() => ({ available: false }));
+const downloads = vi.hoisted(() => ({ available: false, songCount: 0 }));
 vi.mock("../services/DownloadsPlugin", () => ({
   downloadsAvailable: () => downloads.available,
   Downloads: {},
 }));
 vi.mock("../services/offlineStore", () => ({
-  offlineStore: { load: async () => {}, getSnapshot: () => ({ index: { libraries: {} }, files: {} }) },
+  offlineStore: {
+    load: async () => {},
+    getSnapshot: () => ({
+      index: {
+        libraries: {
+          "https://music.example.com|session-user": {
+            songs: Object.fromEntries(Array.from({ length: downloads.songCount }, (_, i) => [`s${i}`, {}])),
+          },
+        },
+      },
+      files: {},
+    }),
+  },
 }));
 
 type Auth = ReturnType<typeof useAuth>;
@@ -113,6 +125,7 @@ function expectAuthenticated(value: boolean): void {
 
 beforeEach(() => {
   downloads.available = false;
+  downloads.songCount = 0;
   localStorage.clear();
   sessionStorage.clear();
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -237,6 +250,49 @@ describe("offline with downloads", () => {
 
     expect(reconnected).toBe(true);
     expect(screen.getByTestId("offline")).toHaveTextContent("false");
+  });
+
+  it("signs in to downloaded music when the server is unreachable", async () => {
+    downloads.songCount = 1;
+    stubFetchRejecting();
+    const captured = renderAuth();
+    await waitForInit();
+
+    let success = false;
+    await act(async () => {
+      success = await captured.current!.login(tokenConfig, true);
+    });
+
+    expect(success).toBe(true);
+    expect(screen.getByTestId("offline")).toHaveTextContent("true");
+    expect(readStored(localStorage)).toMatchObject({ token: "deadbeef" });
+    expect(captured.current!.canReconnect).toBe(true);
+  });
+
+  it("still fails sign-in when the server is unreachable and nothing is downloaded", async () => {
+    stubFetchRejecting();
+    const captured = renderAuth();
+    await waitForInit();
+
+    let success = true;
+    await act(async () => {
+      success = await captured.current!.login(tokenConfig, true);
+    });
+
+    expect(success).toBe(false);
+    expectAuthenticated(false);
+  });
+
+  it("opens downloads without credentials after logging out", async () => {
+    const captured = renderAuth();
+    await waitForInit();
+
+    act(() => captured.current!.openOffline("https://music.example.com", "listener"));
+
+    expectAuthenticated(true);
+    expect(screen.getByTestId("offline")).toHaveTextContent("true");
+    expect(captured.current!.canReconnect).toBe(false);
+    expect(localStorage.getItem(CONFIG_STORAGE_KEY)).toBeNull();
   });
 
   it("stays offline while the server is still unreachable", async () => {

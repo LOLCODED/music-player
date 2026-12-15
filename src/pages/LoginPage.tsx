@@ -6,6 +6,7 @@ import LinerHero from "../components/login/LinerHero";
 import LinerForm, { LoginFields } from "../components/login/LinerForm";
 import SavedTracks from "../components/login/SavedTracks";
 import AdvancedSettings from "../components/login/AdvancedSettings";
+import OfflineTracks from "../components/login/OfflineTracks";
 import SaveConnectionDialog from "../components/SaveConnectionDialog";
 import Toast from "../components/Toast";
 
@@ -50,6 +51,7 @@ const LoginPage: React.FC = () => {
           onPlay={flow.connectSaved}
           onRemove={flow.removeSaved}
         />
+        <OfflineTracks firstNumber={FORM_ROW_COUNT + flow.connections.length} />
         <AdvancedSettings
           appName={appName}
           apiVersion={apiVersion}

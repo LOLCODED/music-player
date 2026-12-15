@@ -7,7 +7,7 @@ import React, {
   useMemo,
   useRef,
 } from "react";
-import { SubsonicConfig } from "../config/subsonic";
+import { API_VERSION, APP_NAME, SubsonicConfig } from "../config/subsonic";
 import {
   type SubsonicService,
   createSubsonicService,
@@ -32,6 +32,10 @@ interface AuthContextType {
   reconnect: () => Promise<boolean>;
   // Switches to downloaded music after the server stopped responding mid-session.
   goOffline: () => void;
+  // False when opened offline without credentials: signing in is the way back.
+  canReconnect: boolean;
+  // Opens an account's downloads without signing in, e.g. after logging out.
+  openOffline: (serverUrl: string, username: string) => void;
   login: (config: SubsonicConfig, rememberMe?: boolean) => Promise<boolean>;
   logout: () => void;
   loading: boolean;
@@ -58,6 +62,17 @@ function pingWithin(service: SubsonicService, timeoutMs: number): Promise<boolea
 
 function offlineServiceFor(config: SubsonicConfig): SubsonicService {
   return createOfflineSubsonicService(connectionKey(config.serverUrl, config.username));
+}
+
+async function hasDownloads(config: SubsonicConfig): Promise<boolean> {
+  await offlineStore.load().catch(() => {});
+  const library = offlineStore.getSnapshot().index.libraries[connectionKey(config.serverUrl, config.username)];
+  return Object.keys(library?.songs ?? {}).length > 0;
+}
+
+function storeConfig(config: SubsonicConfig, rememberMe: boolean): void {
+  clearStoredConfig();
+  (rememberMe ? localStorage : sessionStorage).setItem(CONFIG_STORAGE_KEY, JSON.stringify(config));
 }
 
 function clearStoredConfig(): void {
@@ -91,8 +106,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     useState<SubsonicService | null>(null);
   const [loading, setLoading] = useState(true);
   const [isOffline, setIsOffline] = useState(false);
+  const [canReconnect, setCanReconnect] = useState(true);
   // The real server, kept while offline so reconnecting can switch back to it.
   const onlineServiceRef = useRef<SubsonicService | null>(null);
+
+  const startOnline = useCallback((config: SubsonicConfig, service: SubsonicService) => {
+    onlineServiceRef.current = service;
+    setSubsonicConfig(config);
+    setSubsonicService(service);
+    setIsOffline(false);
+    setCanReconnect(true);
+    setIsAuthenticated(true);
+  }, []);
+
+  const startOffline = useCallback((config: SubsonicConfig, onlineService: SubsonicService | null) => {
+    onlineServiceRef.current = onlineService;
+    setSubsonicConfig(config);
+    setSubsonicService(offlineServiceFor(config));
+    setIsOffline(true);
+    setCanReconnect(!!onlineService);
+    setIsAuthenticated(true);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -116,13 +150,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         const valid = await (canGoOffline ? pingWithin(service, OFFLINE_PING_TIMEOUT_MS) : service.ping());
         if (cancelled) return;
         if (valid) {
-          onlineServiceRef.current = service;
           // Rewrite storage so legacy password-bearing configs get migrated
           // to the token+salt format.
           stored.storage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config));
-          setSubsonicConfig(config);
-          setSubsonicService(service);
-          setIsAuthenticated(true);
+          startOnline(config, service);
         } else {
           clearStoredConfig();
         }
@@ -132,12 +163,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         console.error("Could not reach server during auth init:", error);
         if (cancelled || !canGoOffline) return;
         await offlineStore.load().catch(() => {});
-        if (cancelled) return;
-        onlineServiceRef.current = service;
-        setSubsonicConfig(config);
-        setSubsonicService(offlineServiceFor(config));
-        setIsOffline(true);
-        setIsAuthenticated(true);
+        if (!cancelled) startOffline(config, service);
       }
     };
 
@@ -148,32 +174,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [startOnline, startOffline]);
 
   const login = useCallback(
     async (config: SubsonicConfig, rememberMe: boolean = false): Promise<boolean> => {
+      let authConfig: SubsonicConfig;
       try {
-        const authConfig = withTokenAuth(config);
-        const service = createSubsonicService(authConfig);
-        const success = await service.ping();
-        if (!success) return false;
-
-        clearStoredConfig();
-        const storage = rememberMe ? localStorage : sessionStorage;
-        storage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(authConfig));
-
-        onlineServiceRef.current = service;
-        setSubsonicConfig(authConfig);
-        setSubsonicService(service);
-        setIsOffline(false);
-        setIsAuthenticated(true);
-        return true;
+        authConfig = withTokenAuth(config);
       } catch (error) {
         console.error("Login error:", error);
         return false;
       }
+      const service = createSubsonicService(authConfig);
+      const canGoOffline = downloadsAvailable();
+      try {
+        const success = await (canGoOffline ? pingWithin(service, OFFLINE_PING_TIMEOUT_MS) : service.ping());
+        if (!success) return false;
+        storeConfig(authConfig, rememberMe);
+        startOnline(authConfig, service);
+        return true;
+      } catch (error) {
+        // Server unreachable: with this account's music downloaded, open that.
+        console.error("Login error:", error);
+        if (!canGoOffline || !(await hasDownloads(authConfig))) return false;
+        storeConfig(authConfig, rememberMe);
+        startOffline(authConfig, service);
+        return true;
+      }
     },
-    []
+    [startOnline, startOffline]
+  );
+
+  const openOffline = useCallback(
+    (serverUrl: string, username: string) =>
+      startOffline({ serverUrl, username, appName: APP_NAME, apiVersion: API_VERSION }, null),
+    [startOffline]
   );
 
   const reconnect = useCallback(async () => {
@@ -198,6 +233,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     clearStoredConfig();
     onlineServiceRef.current = null;
     setIsOffline(false);
+    setCanReconnect(true);
     setIsAuthenticated(false);
     setSubsonicConfig(null);
     setSubsonicService(null);
@@ -211,11 +247,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       isOffline,
       reconnect,
       goOffline,
+      canReconnect,
+      openOffline,
       login,
       logout,
       loading,
     }),
-    [isAuthenticated, subsonicConfig, subsonicService, isOffline, reconnect, goOffline, login, logout, loading]
+    [
+      isAuthenticated, subsonicConfig, subsonicService, isOffline, reconnect, goOffline,
+      canReconnect, openOffline, login, logout, loading,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
