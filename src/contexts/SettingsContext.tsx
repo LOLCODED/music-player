@@ -14,6 +14,8 @@ import {
   StreamQuality,
   PAGE_ANIMATIONS,
   STREAM_QUALITIES,
+  PLAYBACK_SOURCE_RULES,
+  PlaybackSourceRule,
   PLAYER_POSITIONS,
   MOBILE_PLAYER_POSITIONS,
   SKINS,
@@ -41,6 +43,8 @@ interface SettingsContextType {
   setCellularStreamQuality: (quality: StreamQuality) => void;
   downloadQuality: StreamQuality;
   setDownloadQuality: (quality: StreamQuality) => void;
+  playbackSource: PlaybackSourceRule;
+  setPlaybackSource: (rule: PlaybackSourceRule) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -118,6 +122,10 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const [downloadQuality, setDownloadQualityState] = useState<StreamQuality>(() =>
     readStoredSetting('downloadQuality', STREAM_QUALITIES, '320')
+  );
+
+  const [playbackSource, setPlaybackSourceState] = useState<PlaybackSourceRule>(() =>
+    readStoredSetting('playbackSource', PLAYBACK_SOURCE_RULES, 'best')
   );
 
   useEffect(() => {
@@ -199,6 +207,11 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     storeSetting('downloadQuality', next);
   }, []);
 
+  const setPlaybackSource = useCallback((next: PlaybackSourceRule) => {
+    setPlaybackSourceState(next);
+    storeSetting('playbackSource', next);
+  }, []);
+
   const value = useMemo(
     () => ({
       isDarkMode,
@@ -219,6 +232,8 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setCellularStreamQuality,
       downloadQuality,
       setDownloadQuality,
+      playbackSource,
+      setPlaybackSource,
     }),
     [
       isDarkMode,
@@ -239,6 +254,8 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setCellularStreamQuality,
       downloadQuality,
       setDownloadQuality,
+      playbackSource,
+      setPlaybackSource,
     ]
   );
 

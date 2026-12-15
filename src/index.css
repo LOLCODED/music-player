@@ -1727,8 +1727,8 @@ button.saved-server-info:disabled { cursor: default; }
 .download-collection:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .download-dialog { display: flex; flex-direction: column; gap: 12px; }
-.download-quality-list { display: flex; flex-direction: column; gap: 6px; }
-.download-quality-option {
+.choice-list { display: flex; flex-direction: column; gap: 6px; }
+.choice-option {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1742,12 +1742,12 @@ button.saved-server-info:disabled { cursor: default; }
   text-align: left;
   cursor: pointer;
 }
-.download-quality-option.is-selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.download-quality-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.download-quality-label { font-size: 13px; font-weight: 600; }
-.download-quality-hint { font-size: 11px; color: var(--fg-muted); }
-.download-quality-size { font-size: 12px; color: var(--fg-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.download-quality-option.is-selected .download-quality-size { color: var(--accent); }
+.choice-option.is-selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.choice-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.choice-option-label { font-size: 13px; font-weight: 600; }
+.choice-option-hint { font-size: 11px; color: var(--fg-muted); }
+.choice-option-aside { font-size: 12px; color: var(--fg-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.choice-option.is-selected .choice-option-aside { color: var(--accent); }
 .modal-box p.download-warning { color: var(--error); }
 
 .storage { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
@@ -1845,3 +1845,149 @@ button.saved-server-info:disabled { cursor: default; }
   .track-row-menu { display: contents; }
   .track-row.header .track-row-actions { width: 44px; }
 }
+.choice-option:disabled { opacity: 0.45; cursor: not-allowed; }
+.choice-option-icon { flex-shrink: 0; color: var(--fg-muted); }
+.choice-option.is-selected .choice-option-icon { color: var(--accent); }
+
+/* Where the playing song comes from: a downloaded file or the server */
+.player-readout-heading { display: flex; align-items: center; gap: 8px; }
+.player-readout-heading > div { flex: 1; min-width: 0; }
+.playback-source {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: var(--fg);
+  cursor: pointer;
+}
+.playback-source:hover { background: var(--bg-elevated); }
+.playback-source-badge {
+  position: absolute;
+  top: 3px;
+  right: -2px;
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+.playback-source.is-server .playback-source-badge { background: var(--fg-dim); }
+.playback-source-sheet .choice-list { margin-top: 4px; }
+.modal-box p.playback-source-note { margin: 10px 0 4px; font-size: 11px; color: var(--fg-muted); line-height: 1.5; }
+
+/* A row of downloaded playlist covers; works on the sign-in sleeve and in the app */
+.offline-shelf {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0 16px 4px 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.offline-shelf::-webkit-scrollbar { display: none; }
+.offline-shelf-item {
+  width: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.offline-shelf-art { width: 120px; height: 120px; border-radius: 4px; object-fit: cover; background: var(--liner-rule, var(--bg-elevated)); }
+.offline-shelf-name { margin-top: 2px; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.offline-shelf-meta { font-size: 11px; color: var(--liner-muted, var(--fg-muted)); }
+.offline-shelf-item:hover .offline-shelf-name { text-decoration: underline; }
+
+/* Sign-in sleeve: downloads come first, the sign-in form follows */
+.liner-offline {
+  margin-right: -22px;
+  padding: 16px 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid var(--liner-rule);
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  background: color-mix(in srgb, var(--liner-paper) 92%, var(--liner-ink));
+}
+.liner-offline-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-right: 16px; }
+.liner-offline-meta { font-size: 11px; color: var(--liner-muted); white-space: nowrap; }
+.liner-offline-actions { display: flex; gap: 8px; padding-right: 16px; }
+.liner-offline-play,
+.liner-offline-shuffle {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 2px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.liner-offline-play {
+  flex: 1;
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.liner-offline-shuffle { width: 52px; background: transparent; color: var(--liner-ink); border: 1px solid var(--liner-rule); }
+.liner-divider {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--liner-muted);
+}
+.liner-divider::before,
+.liner-divider::after { content: ""; flex: 1; border-top: 1px dashed var(--liner-rule); }
+@media (min-width: 900px) and (min-height: 500px) {
+  .liner-offline { margin-right: 0; border-right: 1px solid var(--liner-rule); border-radius: 4px; }
+}
+
+/* Offline home: what's on this iPhone */
+.offline-home-body { flex: 1; overflow-y: auto; padding: 16px 0 32px 16px; display: flex; flex-direction: column; gap: 16px; }
+.offline-home-body > :not(.offline-shelf) { margin-right: 16px; }
+.offline-home-shuffle { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; }
+.offline-home-links { display: flex; flex-direction: column; }
+.offline-home-link {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed var(--border);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.offline-home-link > span:first-child { flex: 1; }
+.offline-home-count { font-size: 12px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.offline-home-link svg { color: var(--fg-dim); }

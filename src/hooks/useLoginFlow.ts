@@ -4,7 +4,8 @@ import { SubsonicConfig } from "../config/subsonic";
 import { useAuth } from "../contexts/AuthContext";
 import { useSavedConnections, type SavedConnection } from "./useSavedConnections";
 
-const HOME_ROUTE = "/albums";
+// Lands on albums, or on what's downloaded when the server turned out to be unreachable.
+const HOME_ROUTE = "/";
 
 export function useLoginFlow(showToast: (msg: string) => void) {
   const navigate = useNavigate();

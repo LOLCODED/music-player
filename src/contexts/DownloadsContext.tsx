@@ -15,10 +15,11 @@ import {
   type CollectionKind,
   type OfflineCollection,
   type OfflineLibrary,
+  type OfflineSong,
 } from "../utils/offlineIndex";
 import {
   collectionStatus,
-  localSongUrl,
+  localSongCopy,
   songStatus,
   totalBytes,
   type CollectionDownloadStatus,
@@ -26,6 +27,7 @@ import {
 } from "../utils/offlineSelectors";
 import { syncSavedPlaylist, useDownloadSync } from "../hooks/useDownloadSync";
 import { useToast } from "../hooks/useToast";
+import type { DownloadedCopyLookup } from "../hooks/usePlaybackSource";
 import DownloadDialog from "../components/DownloadDialog";
 import Toast from "../components/Toast";
 
@@ -42,7 +44,7 @@ interface DownloadsContextType {
   // The signed-in account's key into the offline index.
   connection: string | null;
   // Stable across download progress, so playback code can hold on to it.
-  localSongUrl: (songId: string) => string | undefined;
+  downloadedCopy: DownloadedCopyLookup;
   // Asks for a quality, showing sizes against free space, then downloads.
   requestDownload: (target: DownloadTarget) => void;
   removeSong: (songId: string) => Promise<void>;
@@ -58,7 +60,7 @@ const UNAVAILABLE: DownloadsContextType = {
   available: false,
   canDownload: false,
   connection: null,
-  localSongUrl: () => undefined,
+  downloadedCopy: () => undefined,
   requestDownload: () => {},
   removeSong: noop,
   removeCollection: noop,
@@ -84,6 +86,16 @@ export function useSongDownloadStatus(songId: string): SongDownloadStatus {
   return useSyncExternalStore(offlineStore.subscribe, () => {
     const state = offlineStore.getSnapshot();
     return songStatus(state, connection ? state.index.libraries[connection] : undefined, songId);
+  });
+}
+
+// The song's download once its file is complete; stable across progress ticks.
+export function useDownloadedSong(songId: string): OfflineSong | undefined {
+  const { connection } = useDownloads();
+  return useSyncExternalStore(offlineStore.subscribe, () => {
+    const state = offlineStore.getSnapshot();
+    const entry = connection ? state.index.libraries[connection]?.songs[songId] : undefined;
+    return entry && entry.file in state.files ? entry : undefined;
   });
 }
 
@@ -172,10 +184,10 @@ export const DownloadsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     if (canDownload && connection) await offlineStore.downloadMissing(connection, urlFor);
   }, [canDownload, connection, urlFor]);
 
-  const stableLocalSongUrl = useCallback(
-    (songId: string) => {
+  const downloadedCopy = useCallback<DownloadedCopyLookup>(
+    (songId) => {
       const snapshot = offlineStore.getSnapshot();
-      return localSongUrl(snapshot, connection ? snapshot.index.libraries[connection] : undefined, songId);
+      return localSongCopy(snapshot, connection ? snapshot.index.libraries[connection] : undefined, songId);
     },
     [connection]
   );
@@ -185,14 +197,14 @@ export const DownloadsProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       available,
       canDownload,
       connection,
-      localSongUrl: stableLocalSongUrl,
+      downloadedCopy,
       requestDownload,
       removeSong: (songId) => change((lib) => withoutSong(lib, songId)),
       removeCollection: (kind, id) => change((lib) => withoutCollection(lib, kind, id)),
       removeAll: () => offlineStore.removeEverything(),
       retryFailed,
     }),
-    [available, canDownload, connection, stableLocalSongUrl, requestDownload, change, retryFailed]
+    [available, canDownload, connection, downloadedCopy, requestDownload, change, retryFailed]
   );
 
   return (

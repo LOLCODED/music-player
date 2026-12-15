@@ -8,6 +8,8 @@ import { estimateBytes, type OfflineLibrary } from "../utils/offlineIndex";
 import { formatBytes } from "../utils/formatBytes";
 import Modal from "./Modal";
 import StorageBar from "./StorageBar";
+import ChoiceOption from "./ChoiceOption";
+import { songCount } from "../utils/songCount";
 
 interface DownloadDialogProps {
   target: DownloadTarget;
@@ -70,24 +72,19 @@ const DownloadDialog: React.FC<DownloadDialogProps> = ({ target, library, downlo
   return (
     <Modal title={`Download ${target.title}`} onClose={onClose} className="download-dialog">
       <p>
-        {newSongs.length === 1 ? "1 song" : `${newSongs.length} songs`}
+        {songCount(newSongs.length)}
         {alreadySaved > 0 && ` · ${alreadySaved} already downloaded`}
       </p>
-      <div className="download-quality-list" role="radiogroup" aria-label="Download quality">
+      <div className="choice-list" role="radiogroup" aria-label="Download quality">
         {STREAM_QUALITIES.map((option) => (
-          <button
+          <ChoiceOption
             key={option}
-            role="radio"
-            aria-checked={quality === option}
-            className={`download-quality-option${quality === option ? " is-selected" : ""}`}
-            onClick={() => setQuality(option)}
-          >
-            <span className="download-quality-text">
-              <span className="download-quality-label">{qualityLabel(option, newSongs)}</span>
-              <span className="download-quality-hint">{QUALITY_HINTS[option]}</span>
-            </span>
-            <span className="download-quality-size">{newSongs.length ? `~${formatBytes(sizes[option])}` : "—"}</span>
-          </button>
+            label={qualityLabel(option, newSongs)}
+            hint={QUALITY_HINTS[option]}
+            selected={quality === option}
+            onSelect={() => setQuality(option)}
+            aside={newSongs.length ? `~${formatBytes(sizes[option])}` : "—"}
+          />
         ))}
       </div>
       {storage && (

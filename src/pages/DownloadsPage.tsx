@@ -6,7 +6,7 @@ import { useDownloads, useOfflineLibrary } from "../contexts/DownloadsContext";
 import { Downloads } from "../services/DownloadsPlugin";
 import type { OfflineState } from "../services/offlineStore";
 import { useCoverArtUrl } from "../hooks/useCoverArt";
-import { collectionStatus, totalBytes } from "../utils/offlineSelectors";
+import { collectionStatus, songBytes, totalBytes } from "../utils/offlineSelectors";
 import type { CollectionKind, OfflineLibrary } from "../utils/offlineIndex";
 import { formatBytes } from "../utils/formatBytes";
 import { DEFAULT_ALBUM_ART } from "../utils/defaultArt";
@@ -29,10 +29,6 @@ interface PendingRemoval {
   run: () => Promise<void>;
 }
 
-function bytesOf(state: OfflineState, library: OfflineLibrary, songIds: string[]): number {
-  return songIds.reduce((sum, id) => sum + (state.files[library.songs[id]?.file ?? ""] ?? 0), 0);
-}
-
 function collectionRows(
   state: OfflineState,
   library: OfflineLibrary,
@@ -48,7 +44,7 @@ function collectionRows(
       return {
         key: `${kind}:${item.id}`,
         title: item.name,
-        subtitle: `${progress} · ${formatBytes(bytesOf(state, library, songIds))}${status.failed ? ` · ${status.failed} failed` : ""}`,
+        subtitle: `${progress} · ${formatBytes(songBytes(state, library, songIds))}${status.failed ? ` · ${status.failed} failed` : ""}`,
         coverArt: item.coverArt,
         to: `/${kind}/${item.id}`,
         onRemove: () => remove(kind, item.id, item.name),

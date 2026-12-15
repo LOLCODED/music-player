@@ -76,6 +76,26 @@ describe("useNativeQueueSync", () => {
     });
   });
 
+  it("reloads the queue with fresh track URLs from the moment it's at", async () => {
+    let url = (id: string) => `server:${id}`;
+    const options = baseOptions({
+      currentIndex: 1,
+      buildTrack: (song) => ({ id: song.id, url: url(song.id), title: song.title, artist: "", payload: "{}" }),
+    });
+    const hook = await renderSync(options);
+    native.state = { ...native.state, time: 42.5, playing: false };
+    url = (id: string) => `file:${id}`;
+    await act(() => hook.result.current());
+
+    expect(native.setQueue).toHaveBeenCalledTimes(2);
+    expect(native.setQueue.mock.calls[1][0]).toMatchObject({
+      position: 1,
+      startTime: 42.5,
+      playing: false,
+      tracks: [{ url: "file:a" }, { url: "file:b" }, { url: "file:c" }],
+    });
+  });
+
   it("skips, pauses and changes repeat without resending the queue", async () => {
     const options = baseOptions();
     const hook = await renderSync(options);

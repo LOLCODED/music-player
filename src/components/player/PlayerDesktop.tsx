@@ -4,6 +4,7 @@ import { PlayerVariantProps } from "../../types/player";
 import PlayerTransport from "./PlayerTransport";
 import ProgressBar from "./ProgressBar";
 import VolumeBar from "./VolumeBar";
+import PlaybackSourceButton from "./PlaybackSourceButton";
 import { DEFAULT_ALBUM_ART } from "../../utils/defaultArt";
 
 const PlayerDesktop: React.FC<PlayerVariantProps> = ({
@@ -31,6 +32,7 @@ const PlayerDesktop: React.FC<PlayerVariantProps> = ({
         <div className="player-desktop-title">{currentSong.title}</div>
         <div className="player-desktop-artist">{currentSong.artist}</div>
       </div>
+      <PlaybackSourceButton songId={currentSong.id} title={currentSong.title} />
     </div>
 
     <div className="player-desktop-center">

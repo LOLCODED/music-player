@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SubsonicService } from "../services/SubsonicService";
-import { useSettings } from "../contexts/SettingsContext";
 import { streamQualityBitRate } from "../types/settings";
 import { createTrackPreloader } from "../utils/trackPreloader";
-import { useIsCellular } from "./useIsCellular";
+import { useStreamingQuality } from "./useStreamingQuality";
 
 // Give the current track a head start on the connection before fetching the next one.
 export const PRELOAD_DELAY_MS = 10_000;
@@ -20,9 +19,7 @@ export function useStreamSource(
   peekNextSongId: () => string | undefined,
   downloadedUrl: (songId: string) => string | undefined = () => undefined
 ) {
-  const { wifiStreamQuality, cellularStreamQuality } = useSettings();
-  const isCellular = useIsCellular();
-  const maxBitRate = streamQualityBitRate(isCellular ? cellularStreamQuality : wifiStreamQuality);
+  const maxBitRate = streamQualityBitRate(useStreamingQuality());
   // Read through a ref so a network change applies from the next song
   // instead of reloading the one that is playing.
   const maxBitRateRef = useRef(maxBitRate);

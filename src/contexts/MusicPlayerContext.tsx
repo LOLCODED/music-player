@@ -16,6 +16,8 @@ import { Song, RepeatMode } from "../types/player";
 import { recordSongPlay, recordPlaylistPlay } from "../utils/recentlyPlayed";
 import { useMediaSession } from "../hooks/useMediaSession";
 import { useStreamSource } from "../hooks/useStreamSource";
+import { usePlaybackSource } from "../hooks/usePlaybackSource";
+import type { PlaybackSourceKind } from "../utils/playbackSource";
 import { usePlaybackPersistence } from "../hooks/usePlaybackPersistence";
 import { useNativeQueueSync } from "../hooks/useNativeQueueSync";
 import { NativePlayer, isNativePlayback } from "../services/NativePlayerPlugin";
@@ -53,6 +55,10 @@ interface MusicPlayerContextType {
   skipPrevious: () => void;
   setProgress: (progress: number) => void;
   getStreamUrl: (songId: string, timeOffset?: number) => string;
+  // Whether the current song is playing from this device or the server.
+  currentSongSource: PlaybackSourceKind | undefined;
+  // Switches the current song between its download and the server, keeping its place.
+  setCurrentSongSource: (kind: PlaybackSourceKind) => void;
   // Where a restored song should resume (percent), returned once.
   takeResumeProgress: (songId: string) => number;
   toggleShuffle: () => void;
@@ -83,8 +89,9 @@ interface MusicPlayerProviderProps {
 export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
   children,
 }) => {
-  const { subsonicService } = useAuth();
-  const { localSongUrl } = useDownloads();
+  const { subsonicService, isOffline } = useAuth();
+  const { downloadedCopy } = useDownloads();
+  const { downloadedUrl, sourceOf, pickSource } = usePlaybackSource(downloadedCopy, !isOffline);
   const [nativePlayback] = useState(isNativePlayback);
 
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
@@ -379,7 +386,7 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
     currentSong?.id ?? null,
     isPlaying && !nativePlayback,
     peekNextSongId,
-    localSongUrl
+    downloadedUrl
   );
 
   const buildNativeTrack = useCallback(
@@ -408,7 +415,7 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
     [restoreSnapshot]
   );
 
-  useNativeQueueSync({
+  const reloadNativeQueue = useNativeQueueSync({
     // Wait for sign-in so a restored queue gets its cover art URLs.
     enabled: nativePlayback && !!subsonicService,
     playlist: currentPlaylist,
@@ -422,6 +429,17 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
     onTrackChanged: jumpToIndex,
     onPlayingChanged: setIsPlaying,
   });
+
+  const currentSongSource = currentSong ? sourceOf(currentSong.id) : undefined;
+  const setCurrentSongSource = useCallback(
+    (kind: PlaybackSourceKind) => {
+      if (!currentSong) return;
+      pickSource(currentSong.id, kind);
+      // Only the iOS app keeps downloads, and it always plays natively.
+      if (nativePlayback) void reloadNativeQueue().catch(() => {});
+    },
+    [currentSong, pickSource, nativePlayback, reloadNativeQueue]
+  );
 
   // The native player publishes itself to the lock screen on iOS.
   useMediaSession(nativePlayback ? null : currentSong, isPlaying, {
@@ -447,6 +465,8 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
       skipPrevious,
       setProgress,
       getStreamUrl,
+      currentSongSource,
+      setCurrentSongSource,
       takeResumeProgress,
       toggleShuffle,
       toggleRepeat,
@@ -470,6 +490,8 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
       skipPrevious,
       setProgress,
       getStreamUrl,
+      currentSongSource,
+      setCurrentSongSource,
       takeResumeProgress,
       toggleShuffle,
       toggleRepeat,

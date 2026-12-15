@@ -2,12 +2,13 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useDownloads } from "../contexts/DownloadsContext";
 import { useSettings } from "../contexts/SettingsContext";
-import { PageAnimations, PlayerPosition, StreamQuality } from "../types/settings";
+import { PageAnimations, PlaybackSourceRule, PlayerPosition, StreamQuality } from "../types/settings";
 import { useIsDesktop } from "../hooks/useIsDesktop";
 import { LayoutDiagram } from "../components/LayoutDiagram";
 import { LAYOUT_OPTIONS, FLOATER_CORNERS } from "../components/layoutOptions";
 import SkinPicker from "../components/SkinPicker";
 import PageTitle from "../components/PageTitle";
+import ChoiceOption from "../components/ChoiceOption";
 
 const ACCENT_COLORS = [
   { label: "Purple", value: "#8b5cf6" },
@@ -126,6 +127,35 @@ const StreamingSection: React.FC = () => {
   );
 };
 
+const PLAYBACK_SOURCE_OPTIONS: { value: PlaybackSourceRule; label: string; hint: string }[] = [
+  { value: "best", label: "Best quality", hint: "The download, unless your server streams it at a higher quality." },
+  { value: "device", label: "Always this iPhone", hint: "Saves data and starts instantly, at the quality it was downloaded." },
+  { value: "server", label: "Server when it can be reached", hint: "Downloads are only played while offline." },
+];
+
+const PlaybackSourceChoice: React.FC = () => {
+  const { playbackSource, setPlaybackSource } = useSettings();
+  return (
+    <>
+      <div className="settings-field-label">Play downloaded songs from</div>
+      <div className="choice-list" role="radiogroup" aria-label="Play downloaded songs from">
+        {PLAYBACK_SOURCE_OPTIONS.map((option) => (
+          <ChoiceOption
+            key={option.value}
+            label={option.label}
+            hint={option.hint}
+            selected={playbackSource === option.value}
+            onSelect={() => setPlaybackSource(option.value)}
+          />
+        ))}
+      </div>
+      <p className="settings-hint">
+        Tap the iPhone or cloud icon in the player to switch a song while it plays. Changes apply from the next song.
+      </p>
+    </>
+  );
+};
+
 const DownloadsSection: React.FC = () => {
   const { downloadQuality, setDownloadQuality } = useSettings();
   const { available } = useDownloads();
@@ -139,6 +169,7 @@ const DownloadsSection: React.FC = () => {
       <p className="settings-hint">
         Picked first whenever you download. Each download still shows every quality with its size and your free space.
       </p>
+      <PlaybackSourceChoice />
       <div className="settings-row">
         <span>Downloaded music</span>
         <button className="settings-pill" onClick={() => navigate("/downloads")}>

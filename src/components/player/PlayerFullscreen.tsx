@@ -6,6 +6,7 @@ import PlayerTransport from "./PlayerTransport";
 import QueueList from "./QueueList";
 import ProgressBar from "./ProgressBar";
 import VolumeBar from "./VolumeBar";
+import PlaybackSourceButton from "./PlaybackSourceButton";
 import { DEFAULT_ALBUM_ART } from "../../utils/defaultArt";
 import { isIOS } from "../../utils/platform";
 import { motionAllowed } from "../../utils/motion";
@@ -24,12 +25,15 @@ const NowPlayingReadout: React.FC<ReadoutProps> = ({
   currentSong, currentTime, duration, displayProgress, isDragging, onProgressPointerDown, formatTime, onArtist,
 }) => (
   <div className="player-panel-readout">
-    <div>
-      <div className="player-panel-title">{currentSong.title}</div>
-      <button type="button" className="player-panel-artist player-fullscreen-artist" onClick={onArtist}>
-        {currentSong.artist}
-      </button>
-      {currentSong.albumName && <div className="player-fullscreen-album">{currentSong.albumName}</div>}
+    <div className="player-readout-heading">
+      <div>
+        <div className="player-panel-title">{currentSong.title}</div>
+        <button type="button" className="player-panel-artist player-fullscreen-artist" onClick={onArtist}>
+          {currentSong.artist}
+        </button>
+        {currentSong.albumName && <div className="player-fullscreen-album">{currentSong.albumName}</div>}
+      </div>
+      <PlaybackSourceButton songId={currentSong.id} title={currentSong.title} />
     </div>
     <div className="player-progress-section">
       <span className="player-time">{formatTime(currentTime)}</span>

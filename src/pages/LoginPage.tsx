@@ -6,7 +6,8 @@ import LinerHero from "../components/login/LinerHero";
 import LinerForm, { LoginFields } from "../components/login/LinerForm";
 import SavedTracks from "../components/login/SavedTracks";
 import AdvancedSettings from "../components/login/AdvancedSettings";
-import OfflineTracks from "../components/login/OfflineTracks";
+import OfflineCard from "../components/login/OfflineCard";
+import { useDownloadedLibraries } from "../hooks/useDownloadedLibraries";
 import SaveConnectionDialog from "../components/SaveConnectionDialog";
 import Toast from "../components/Toast";
 
@@ -19,6 +20,8 @@ const LoginPage: React.FC = () => {
   const [apiVersion, setApiVersion] = useState(API_VERSION);
   const { toast, showToast } = useToast();
   const flow = useLoginFlow(showToast);
+  const offline = useDownloadedLibraries();
+  const hasDownloads = offline.libraries.length > 0;
 
   const submit = () => {
     const serverUrl = fields.serverUrl.trim();
@@ -34,10 +37,22 @@ const LoginPage: React.FC = () => {
     <div className="liner-page">
       <LinerHero />
       <main className="liner-sheet">
-        <div className="liner-sheet-head">
-          <h2>Sign in</h2>
-          <p>Connect to your Subsonic server</p>
-        </div>
+        {offline.libraries.map((library) => (
+          <OfflineCard
+            key={library.connection}
+            state={offline.state}
+            library={library}
+            showAccount={offline.libraries.length > 1}
+          />
+        ))}
+        {hasDownloads ? (
+          <h2 className="liner-divider">Or sign in</h2>
+        ) : (
+          <div className="liner-sheet-head">
+            <h2>Sign in</h2>
+            <p>Connect to your Subsonic server</p>
+          </div>
+        )}
         <LinerForm
           fields={fields}
           connecting={flow.connectingTo !== null}
@@ -51,7 +66,6 @@ const LoginPage: React.FC = () => {
           onPlay={flow.connectSaved}
           onRemove={flow.removeSaved}
         />
-        <OfflineTracks firstNumber={FORM_ROW_COUNT + flow.connections.length} />
         <AdvancedSettings
           appName={appName}
           apiVersion={apiVersion}

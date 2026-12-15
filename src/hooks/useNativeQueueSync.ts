@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import type { SubsonicAlbum, SubsonicSong } from "../types/subsonic";
 import type { RepeatMode } from "../types/player";
 import type { PlaybackSnapshot } from "../utils/playbackSnapshot";
@@ -122,6 +122,25 @@ export function useNativeQueueSync(options: NativeQueueSyncOptions) {
     mirror.current.repeatMode = repeatMode;
     void NativePlayer.setRepeatMode({ mode: repeatMode }).catch(() => {});
   }, [ready, playlist, repeatMode]);
+
+  // Rebuilds the queue's tracks (e.g. a song switched between download and
+  // server) and carries on from the same moment.
+  return useCallback(async () => {
+    if (!ready || !mirror.current.playlist?.length) return;
+    const { playlist, currentIndex, repeatMode, meta, buildTrack, playbackOrder } = optionsRef.current;
+    const { time, playing } = await NativePlayer.getState();
+    const queueOrder = playbackOrder();
+    mirror.current.playing = playing;
+    await NativePlayer.setQueue({
+      tracks: playlist.map(buildTrack),
+      order: queueOrder,
+      position: queueOrder.indexOf(currentIndex),
+      repeatMode,
+      meta: JSON.stringify(meta),
+      playing,
+      startTime: time,
+    });
+  }, [ready]);
 }
 
 function useNativeEvents(

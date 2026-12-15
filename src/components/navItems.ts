@@ -1,4 +1,4 @@
-import { Disc3, Download, Heart, ListMusic, Music, Server, Settings } from "lucide-react";
+import { Disc3, Download, Heart, ListMusic, Music, Server, Settings, Smartphone } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export interface NavItem {
@@ -18,6 +18,9 @@ export const NAV_ITEMS: NavItem[] = [
 
 // Only where downloads can be kept (the iOS app).
 export const DOWNLOADS_ITEM: NavItem = { to: "/downloads", label: "Downloads", Icon: Download };
+
+// Where the app starts while offline: what's downloaded to this device.
+export const OFFLINE_HOME_ITEM: NavItem = { to: "/offline", label: "Offline", Icon: Smartphone };
 
 export const CONNECTIONS_ITEM: NavItem = { to: "/connections", label: "Connections", Icon: Server };
 

@@ -1,17 +1,15 @@
-import { Capacitor } from "@capacitor/core";
 import type { SubsonicAlbum, SubsonicPlaylist, SubsonicSong } from "../types/subsonic";
-import { DEFAULT_ALBUM_ART } from "../utils/defaultArt";
 import { shuffleArray } from "../utils/shuffle";
 import { collectionKey } from "../utils/offlineIndex";
 import {
   albumSongs,
   downloadedAlbums,
   downloadedSongs,
-  localCoverUrl,
   localSongUrl,
 } from "../utils/offlineSelectors";
 import { SubsonicError } from "./SubsonicBase";
 import { offlineStore } from "./offlineStore";
+import { localCoverImage } from "../utils/localCoverImage";
 import type { AlbumListType, SubsonicService } from "./SubsonicService";
 
 export const OFFLINE_MESSAGE = "You're offline. Reconnect to your server to change your library.";
@@ -91,8 +89,7 @@ export function createOfflineSubsonicService(connection: string): SubsonicServic
     },
     getCoverArtUrl: (coverArtId: string) => {
       const { state, library } = read();
-      const url = localCoverUrl(state, library, coverArtId);
-      return url ? Capacitor.convertFileSrc(url) : DEFAULT_ALBUM_ART;
+      return localCoverImage(state, library, coverArtId);
     },
     getPlaylists: async () => {
       const { library } = read();

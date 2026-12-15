@@ -43,3 +43,8 @@ export type StreamQuality = (typeof STREAM_QUALITIES)[number];
 export function streamQualityBitRate(quality: StreamQuality): number | undefined {
   return quality === 'original' ? undefined : Number(quality);
 }
+
+// Which copy of a downloaded song plays while the server can be reached.
+export const PLAYBACK_SOURCE_RULES = ['best', 'device', 'server'] as const;
+
+export type PlaybackSourceRule = (typeof PLAYBACK_SOURCE_RULES)[number];

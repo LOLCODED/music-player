@@ -8,6 +8,8 @@ import SongsPage from "../pages/SongsPage";
 import FavoritesPage from "../pages/FavoritesPage";
 import SettingsPage from "../pages/SettingsPage";
 import DownloadsPage from "../pages/DownloadsPage";
+import OfflineHomePage from "../pages/OfflineHomePage";
+import { OFFLINE_HOME_ITEM } from "./navItems";
 import ConnectionsPage from "../pages/ConnectionsPage";
 import Sidebar from "./Sidebar";
 import TabBar from "./TabBar";
@@ -18,6 +20,10 @@ import { useInteractiveEdgeSwipe } from "../hooks/useInteractiveEdgeSwipe";
 import PageStack from "./PageStack";
 import OfflineBanner from "./OfflineBanner";
 import { useAuth } from "../contexts/AuthContext";
+
+const HomeRedirect: React.FC = () => (
+  <Navigate to={useAuth().isOffline ? OFFLINE_HOME_ITEM.to : "/albums"} replace />
+);
 
 function renderRoutes(location: Location) {
   return (
@@ -31,7 +37,8 @@ function renderRoutes(location: Location) {
       <Route path="/connections" element={<ConnectionsPage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/downloads" element={<DownloadsPage />} />
-      <Route path="*" element={<Navigate to="/albums" replace />} />
+      <Route path={OFFLINE_HOME_ITEM.to} element={<OfflineHomePage />} />
+      <Route path="*" element={<HomeRedirect />} />
     </Routes>
   );
 }
