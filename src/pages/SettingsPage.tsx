@@ -1,4 +1,6 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
+import { useDownloads } from "../contexts/DownloadsContext";
 import { useSettings } from "../contexts/SettingsContext";
 import { PageAnimations, PlayerPosition, StreamQuality } from "../types/settings";
 import { useIsDesktop } from "../hooks/useIsDesktop";
@@ -124,6 +126,29 @@ const StreamingSection: React.FC = () => {
   );
 };
 
+const DownloadsSection: React.FC = () => {
+  const { downloadQuality, setDownloadQuality } = useSettings();
+  const { available } = useDownloads();
+  const navigate = useNavigate();
+  if (!available) return null;
+  return (
+    <>
+      <div className="settings-section-label">Downloads</div>
+      <div className="settings-field-label">Default quality</div>
+      <PillGroup label="Download quality" options={QUALITY_OPTIONS} selected={downloadQuality} onSelect={setDownloadQuality} />
+      <p className="settings-hint">
+        Picked first whenever you download. Each download still shows every quality with its size and your free space.
+      </p>
+      <div className="settings-row">
+        <span>Downloaded music</span>
+        <button className="settings-pill" onClick={() => navigate("/downloads")}>
+          Manage
+        </button>
+      </div>
+    </>
+  );
+};
+
 const DesktopLayoutSection: React.FC = () => {
   const { playerPosition, setPlayerPosition } = useSettings();
   const isFloaterSelected = playerPosition.startsWith("floater");
@@ -185,6 +210,7 @@ const SettingsPage: React.FC = () => {
         )}
         <MotionSection />
         <StreamingSection />
+        <DownloadsSection />
         {isDesktop ? (
           <DesktopLayoutSection />
         ) : (

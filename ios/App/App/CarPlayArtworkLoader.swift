@@ -4,7 +4,8 @@ import CarPlay
 final class CarPlayArtworkLoader {
     private let cache = NSCache<NSURL, UIImage>()
 
-    func load(_ url: URL, fitting size: CGSize = CPListItem.maximumImageSize, completion: @escaping (UIImage) -> Void) {
+    func load(_ remoteOrLocalUrl: URL, fitting size: CGSize = CPListItem.maximumImageSize, completion: @escaping (UIImage) -> Void) {
+        let url = OfflineFiles.resolve(remoteOrLocalUrl)
         if let cached = cache.object(forKey: url as NSURL) {
             completion(cached)
             return

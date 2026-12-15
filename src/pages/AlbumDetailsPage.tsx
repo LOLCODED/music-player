@@ -14,6 +14,8 @@ import DetailHero from "../components/DetailHero";
 import TrackListHeader from "../components/TrackListHeader";
 import TrackRow from "../components/TrackRow";
 import AddToPlaylistButton from "../components/AddToPlaylistButton";
+import DownloadCollectionButton from "../components/DownloadCollectionButton";
+import SongDownloadButton from "../components/SongDownloadButton";
 import Toast from "../components/Toast";
 
 const AlbumDetailsPage: React.FC = () => {
@@ -95,6 +97,7 @@ const AlbumDetailsPage: React.FC = () => {
                     >
                       <Star size={14} fill={albumStarred ? "currentColor" : "none"} />
                     </button>
+                    <DownloadCollectionButton kind="album" item={album} songs={songs} />
                   </>
                 }
               />
@@ -117,10 +120,13 @@ const AlbumDetailsPage: React.FC = () => {
                     onClick={() => album && playSong(song, album, songs)}
                     onToggleStar={(e) => toggleStar(song.id, "song", starred, e)}
                     trailingAction={
-                      <AddToPlaylistButton
-                        className="track-row-action"
-                        onClick={() => openAddToPlaylist(song)}
-                      />
+                      <>
+                        <SongDownloadButton className="track-row-action" song={song} />
+                        <AddToPlaylistButton
+                          className="track-row-action"
+                          onClick={() => openAddToPlaylist(song)}
+                        />
+                      </>
                     }
                   />
                 );

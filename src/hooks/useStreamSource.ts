@@ -9,14 +9,16 @@ import { useIsCellular } from "./useIsCellular";
 export const PRELOAD_DELAY_MS = 10_000;
 
 /**
- * Resolves the URL each song plays from: a fully preloaded copy when one is
- * ready, otherwise a live stream at the quality set for the current network.
+ * Resolves the URL each song plays from: a downloaded copy on this device, a
+ * fully preloaded copy when one is ready, otherwise a live stream at the
+ * quality set for the current network.
  */
 export function useStreamSource(
   subsonicService: SubsonicService | null,
   currentSongId: string | null,
   isPlaying: boolean,
-  peekNextSongId: () => string | undefined
+  peekNextSongId: () => string | undefined,
+  downloadedUrl: (songId: string) => string | undefined = () => undefined
 ) {
   const { wifiStreamQuality, cellularStreamQuality } = useSettings();
   const isCellular = useIsCellular();
@@ -37,8 +39,10 @@ export function useStreamSource(
 
   const getStreamUrl = useCallback(
     (songId: string, timeOffset?: number) =>
-      (timeOffset ? undefined : preloader.urlFor(songId)) ?? liveStreamUrl(songId, timeOffset),
-    [preloader, liveStreamUrl]
+      downloadedUrl(songId) ??
+      (timeOffset ? undefined : preloader.urlFor(songId)) ??
+      liveStreamUrl(songId, timeOffset),
+    [downloadedUrl, preloader, liveStreamUrl]
   );
 
   useEffect(() => {

@@ -25,4 +25,10 @@ describe("getStreamUrl", () => {
     expect(query.get("maxBitRate")).toBe("192");
     expect(query.get("estimateContentLength")).toBe("true");
   });
+
+  it("leaves the length estimate off when asked, for downloads", () => {
+    const query = params(getStreamUrl(config, "salt", "s1", undefined, 192, false));
+    expect(query.get("format")).toBe("mp3");
+    expect(query.has("estimateContentLength")).toBe(false);
+  });
 });

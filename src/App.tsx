@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
+import { DownloadsProvider } from "./contexts/DownloadsContext";
 import { MusicPlayerProvider } from "./contexts/MusicPlayerContext";
 import { SettingsProvider } from "./contexts/SettingsContext";
 import LoginPage from "./pages/LoginPage";
@@ -14,23 +15,25 @@ const App: React.FC = () => {
     <SettingsProvider>
       <AuthProvider>
         <DeviceEffects />
-        <MusicPlayerProvider>
-          <CarPlayConnector />
-          <BrowserRouter>
-            <Routes>
-              <Route path="/login" element={<LoginPage />} />
-              {/* Trailing splat lets AppShell declare its own nested routes. */}
-              <Route
-                path="/*"
-                element={
-                  <ProtectedRoute>
-                    <AppShell />
-                  </ProtectedRoute>
-                }
-              />
-            </Routes>
-          </BrowserRouter>
-        </MusicPlayerProvider>
+        <DownloadsProvider>
+          <MusicPlayerProvider>
+            <CarPlayConnector />
+            <BrowserRouter>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                {/* Trailing splat lets AppShell declare its own nested routes. */}
+                <Route
+                  path="/*"
+                  element={
+                    <ProtectedRoute>
+                      <AppShell />
+                    </ProtectedRoute>
+                  }
+                />
+              </Routes>
+            </BrowserRouter>
+          </MusicPlayerProvider>
+        </DownloadsProvider>
       </AuthProvider>
     </SettingsProvider>
   );

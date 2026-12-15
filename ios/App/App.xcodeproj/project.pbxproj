@@ -25,6 +25,9 @@
 		CD8D3B258A3AF1F0F4382C3B /* NativePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84FE3E8178A9E87EF62A171C /* NativePlayer.swift */; };
 		33AB7B42CA23A830071FD531 /* NowPlayingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23CD2028DE6952230A983AA4 /* NowPlayingController.swift */; };
 		E31889036ED514CE8A22A8A5 /* NativePlayerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A6A1556560D01A983734044 /* NativePlayerPlugin.swift */; };
+		A2BA2D3281079B00E5341123 /* OfflineFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E860A6397B2AF8B4F497854 /* OfflineFiles.swift */; };
+		6EF5C7A5068DD7CDA08C2F95 /* OfflineDownloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70825930F263E216AFD2A1F2 /* OfflineDownloader.swift */; };
+		ADFA2EA437AE4BA971FE5039 /* DownloadsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A27A53341FC7133B8D572CB /* DownloadsPlugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -48,6 +51,9 @@
 		84FE3E8178A9E87EF62A171C /* NativePlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePlayer.swift; sourceTree = "<group>"; };
 		23CD2028DE6952230A983AA4 /* NowPlayingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingController.swift; sourceTree = "<group>"; };
 		0A6A1556560D01A983734044 /* NativePlayerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePlayerPlugin.swift; sourceTree = "<group>"; };
+		3E860A6397B2AF8B4F497854 /* OfflineFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineFiles.swift; sourceTree = "<group>"; };
+		70825930F263E216AFD2A1F2 /* OfflineDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineDownloader.swift; sourceTree = "<group>"; };
+		3A27A53341FC7133B8D572CB /* DownloadsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +92,9 @@
 				276C6D830527189114D99390 /* NativePlayerState.swift */,
 				84FE3E8178A9E87EF62A171C /* NativePlayer.swift */,
 				23CD2028DE6952230A983AA4 /* NowPlayingController.swift */,
+				3A27A53341FC7133B8D572CB /* DownloadsPlugin.swift */,
+				70825930F263E216AFD2A1F2 /* OfflineDownloader.swift */,
+				3E860A6397B2AF8B4F497854 /* OfflineFiles.swift */,
 				0A6A1556560D01A983734044 /* NativePlayerPlugin.swift */,
 				7B1E20E46720B51E5C9652D4 /* CascadeBridgeViewController.swift */,
 				ABBACA0E061E8E40BF09588A /* SceneDelegate.swift */,
@@ -189,6 +198,9 @@
 				FA6BBE2C9AEC795D97694AB9 /* NativePlayerState.swift in Sources */,
 				CD8D3B258A3AF1F0F4382C3B /* NativePlayer.swift in Sources */,
 				33AB7B42CA23A830071FD531 /* NowPlayingController.swift in Sources */,
+				ADFA2EA437AE4BA971FE5039 /* DownloadsPlugin.swift in Sources */,
+				6EF5C7A5068DD7CDA08C2F95 /* OfflineDownloader.swift in Sources */,
+				A2BA2D3281079B00E5341123 /* OfflineFiles.swift in Sources */,
 				E31889036ED514CE8A22A8A5 /* NativePlayerPlugin.swift in Sources */,
 				B8C1D3388040018BAFE05BBF /* CascadeBridgeViewController.swift in Sources */,
 				6FE917A134580F255A4A3956 /* SceneDelegate.swift in Sources */,

@@ -6,7 +6,10 @@ export function getStreamUrl(
   salt: string,
   songId: string,
   timeOffset?: number,
-  maxBitRate?: number
+  maxBitRate?: number,
+  // Lets a player show a transcoded stream's length. A download leaves it off:
+  // a file shorter than the estimate would look like a dropped connection.
+  estimateLength = true
 ): string {
   const transcode = maxBitRate !== undefined && maxBitRate > 0;
   return buildActionUrl(config, salt, "stream", {
@@ -19,7 +22,7 @@ export function getStreamUrl(
     // "raw" disables transcoding. MP3 plays everywhere, and an estimated
     // length lets the player show the duration of a transcoded stream.
     format: transcode ? "mp3" : "raw",
-    estimateContentLength: transcode ? true : undefined,
+    estimateContentLength: transcode && estimateLength ? true : undefined,
   });
 }
 

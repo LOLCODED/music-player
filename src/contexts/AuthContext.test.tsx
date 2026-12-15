@@ -5,6 +5,15 @@ import { API_VERSION, APP_NAME, SubsonicConfig } from "../config/subsonic";
 
 const CONFIG_STORAGE_KEY = "subsonicConfig";
 
+const downloads = vi.hoisted(() => ({ available: false }));
+vi.mock("../services/DownloadsPlugin", () => ({
+  downloadsAvailable: () => downloads.available,
+  Downloads: {},
+}));
+vi.mock("../services/offlineStore", () => ({
+  offlineStore: { load: async () => {}, getSnapshot: () => ({ index: { libraries: {} }, files: {} }) },
+}));
+
 type Auth = ReturnType<typeof useAuth>;
 type StoredConfig = SubsonicConfig & Record<string, unknown>;
 
@@ -79,6 +88,7 @@ function renderAuth(): { current: Auth | null } {
         <span data-testid="loading">{String(auth.loading)}</span>
         <span data-testid="authenticated">{String(auth.isAuthenticated)}</span>
         <span data-testid="username">{auth.subsonicConfig?.username ?? ""}</span>
+        <span data-testid="offline">{String(auth.isOffline)}</span>
       </div>
     );
   };
@@ -102,6 +112,7 @@ function expectAuthenticated(value: boolean): void {
 }
 
 beforeEach(() => {
+  downloads.available = false;
   localStorage.clear();
   sessionStorage.clear();
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -192,6 +203,55 @@ describe("session restore on mount", () => {
 
     expectAuthenticated(false);
     expect(readStored(localStorage)).toMatchObject({ token: "deadbeef" });
+  });
+});
+
+describe("offline with downloads", () => {
+  beforeEach(() => {
+    downloads.available = true;
+  });
+
+  it("opens downloaded music instead of the login page when the server is unreachable", async () => {
+    localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(tokenConfig));
+    stubFetchRejecting();
+
+    renderAuth();
+    await waitForInit();
+
+    expectAuthenticated(true);
+    expect(screen.getByTestId("offline")).toHaveTextContent("true");
+    expect(readStored(localStorage)).toMatchObject({ token: "deadbeef" });
+  });
+
+  it("switches back to the server once it answers again", async () => {
+    localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(tokenConfig));
+    stubFetchRejecting();
+    const captured = renderAuth();
+    await waitForInit();
+
+    stubFetchResolving(okEnvelope());
+    let reconnected = false;
+    await act(async () => {
+      reconnected = await captured.current!.reconnect();
+    });
+
+    expect(reconnected).toBe(true);
+    expect(screen.getByTestId("offline")).toHaveTextContent("false");
+  });
+
+  it("stays offline while the server is still unreachable", async () => {
+    localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(tokenConfig));
+    stubFetchRejecting();
+    const captured = renderAuth();
+    await waitForInit();
+
+    let reconnected = true;
+    await act(async () => {
+      reconnected = await captured.current!.reconnect();
+    });
+
+    expect(reconnected).toBe(false);
+    expect(screen.getByTestId("offline")).toHaveTextContent("true");
   });
 });
 

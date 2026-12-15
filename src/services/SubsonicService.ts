@@ -54,8 +54,8 @@ export function createSubsonicService(config: SubsonicConfig) {
       getSongs(config, salt, count, offset),
     searchSongs: (query: string, count?: number, offset?: number) =>
       searchSongs(config, salt, query, count, offset),
-    getStreamUrl: (songId: string, timeOffset?: number, maxBitRate?: number) =>
-      getStreamUrl(config, salt, songId, timeOffset, maxBitRate),
+    getStreamUrl: (songId: string, timeOffset?: number, maxBitRate?: number, estimateLength?: boolean) =>
+      getStreamUrl(config, salt, songId, timeOffset, maxBitRate, estimateLength),
     getCoverArtUrl: (coverArtId: string, size?: number) =>
       getCoverArtUrl(config, salt, coverArtId, size),
     getPlaylists: () => getPlaylists(config, salt),

@@ -11,6 +11,7 @@ import { DEFAULT_ALBUM_ART } from "../utils/defaultArt";
 import { COVER_ART_SIZE } from "../utils/constants";
 import { shuffleArray } from "../utils/shuffle";
 import { useAuth } from "./AuthContext";
+import { useDownloads } from "./DownloadsContext";
 import { Song, RepeatMode } from "../types/player";
 import { recordSongPlay, recordPlaylistPlay } from "../utils/recentlyPlayed";
 import { useMediaSession } from "../hooks/useMediaSession";
@@ -83,6 +84,7 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
   children,
 }) => {
   const { subsonicService } = useAuth();
+  const { localSongUrl } = useDownloads();
   const [nativePlayback] = useState(isNativePlayback);
 
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
@@ -376,7 +378,8 @@ export const MusicPlayerProvider: React.FC<MusicPlayerProviderProps> = ({
     subsonicService,
     currentSong?.id ?? null,
     isPlaying && !nativePlayback,
-    peekNextSongId
+    peekNextSongId,
+    localSongUrl
   );
 
   const buildNativeTrack = useCallback(

@@ -19,10 +19,13 @@ import TrackListHeader from "../components/TrackListHeader";
 import TrackRow from "../components/TrackRow";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Toast from "../components/Toast";
+import DownloadCollectionButton from "../components/DownloadCollectionButton";
+import SongDownloadButton from "../components/SongDownloadButton";
+import { useKeepPlaylistInSync } from "../contexts/DownloadsContext";
 
 const PlaylistDetailsPage: React.FC = () => {
   const { id = "" } = useParams();
-  const { subsonicService } = useAuth();
+  const { subsonicService, isOffline } = useAuth();
   const {
     playAlbum, isCurrentSong, isPlaying, currentSong,
     shuffle, repeatMode, toggleShuffle, toggleRepeat,
@@ -42,6 +45,7 @@ const PlaylistDetailsPage: React.FC = () => {
   const cover = usePlaylistCoverPicker(handleCoverUploaded, showToast);
   const uploadingCover = cover.uploadingId === id;
   const { isStarred, toggleStar } = useStarToggle(subsonicService, showToast);
+  useKeepPlaylistInSync(playlist, songs);
 
   const handleRemoveSong = async (songIndex: number) => {
     try {
@@ -109,15 +113,18 @@ const PlaylistDetailsPage: React.FC = () => {
                     >
                       {repeatMode === "one" ? <Repeat1 size={14} /> : <Repeat size={14} />}
                     </button>
-                    <button
-                      className="btn"
-                      onClick={() => cover.pick(id)}
-                      disabled={uploadingCover}
-                      aria-label="Change cover"
-                      title="Change cover"
-                    >
-                      {uploadingCover ? <span className="spinner" /> : <ImagePlus size={14} />}
-                    </button>
+                    <DownloadCollectionButton kind="playlist" item={playlist} songs={songs} />
+                    {!isOffline && (
+                      <button
+                        className="btn"
+                        onClick={() => cover.pick(id)}
+                        disabled={uploadingCover}
+                        aria-label="Change cover"
+                        title="Change cover"
+                      >
+                        {uploadingCover ? <span className="spinner" /> : <ImagePlus size={14} />}
+                      </button>
+                    )}
                   </>
                 }
               >
@@ -142,16 +149,21 @@ const PlaylistDetailsPage: React.FC = () => {
                     onClick={() => playFromIndex(index)}
                     onToggleStar={(e) => toggleStar(song.id, "song", starred, e)}
                     trailingAction={
-                      <button
-                        className="btn-icon track-row-action danger"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setConfirmRemove({ song, index });
-                        }}
-                        aria-label="Remove from playlist"
-                      >
-                        <Trash2 size={13} />
-                      </button>
+                      <>
+                        <SongDownloadButton className="track-row-action" song={song} />
+                        {!isOffline && (
+                          <button
+                            className="btn-icon track-row-action danger"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setConfirmRemove({ song, index });
+                            }}
+                            aria-label="Remove from playlist"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        )}
+                      </>
                     }
                   />
                 );

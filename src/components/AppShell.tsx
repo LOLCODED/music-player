@@ -7,6 +7,7 @@ import PlaylistDetailsPage from "../pages/PlaylistDetailsPage";
 import SongsPage from "../pages/SongsPage";
 import FavoritesPage from "../pages/FavoritesPage";
 import SettingsPage from "../pages/SettingsPage";
+import DownloadsPage from "../pages/DownloadsPage";
 import ConnectionsPage from "../pages/ConnectionsPage";
 import Sidebar from "./Sidebar";
 import TabBar from "./TabBar";
@@ -15,6 +16,8 @@ import { useSettings } from "../contexts/SettingsContext";
 import { useHistoryEntries } from "../hooks/useHistoryEntries";
 import { useInteractiveEdgeSwipe } from "../hooks/useInteractiveEdgeSwipe";
 import PageStack from "./PageStack";
+import OfflineBanner from "./OfflineBanner";
+import { useAuth } from "../contexts/AuthContext";
 
 function renderRoutes(location: Location) {
   return (
@@ -27,6 +30,7 @@ function renderRoutes(location: Location) {
       <Route path="/favorites" element={<FavoritesPage />} />
       <Route path="/connections" element={<ConnectionsPage />} />
       <Route path="/settings" element={<SettingsPage />} />
+      <Route path="/downloads" element={<DownloadsPage />} />
       <Route path="*" element={<Navigate to="/albums" replace />} />
     </Routes>
   );
@@ -36,6 +40,7 @@ const AppShell: React.FC = () => {
   const { playerPosition, mobilePlayerPosition } = useSettings();
   const neighbor = useHistoryEntries();
   const gestureLayers = useInteractiveEdgeSwipe(neighbor);
+  const { isOffline } = useAuth();
   return (
     <div
       className="app-shell"
@@ -43,7 +48,8 @@ const AppShell: React.FC = () => {
       data-mobile-player-pos={mobilePlayerPosition}
     >
       <Sidebar />
-      <div className="app-content">
+      <div className={`app-content${isOffline ? " is-offline" : ""}`}>
+        <OfflineBanner />
         <PageStack renderRoutes={renderRoutes} gestureLayers={gestureLayers} />
       </div>
       <div className="mobile-dock">

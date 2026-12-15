@@ -167,7 +167,7 @@ final class NativePlayer: NSObject {
     private func enqueue(position: Int, startTime: Double = 0) -> AVPlayerItem? {
         guard let track = state.track(at: position) else { return nil }
         let offset = Self.isTranscoded(track.url) ? startTime.rounded(.down) : 0
-        let item = AVPlayerItem(url: offset > 0 ? Self.url(track.url, startingAt: offset) : track.url)
+        let item = AVPlayerItem(url: offset > 0 ? Self.url(track.url, startingAt: offset) : OfflineFiles.resolve(track.url))
         positionsByItem[ObjectIdentifier(item)] = position
         if offset > 0 { offsetsByItem[ObjectIdentifier(item)] = offset }
         itemStatusObservations[ObjectIdentifier(item)] = item.observe(\.status, options: [.new]) { [weak self] item, _ in

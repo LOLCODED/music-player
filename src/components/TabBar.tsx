@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { NAV_ITEMS, isNavItemActive } from "./navItems";
+import { isNavItemActive } from "./navItems";
+import { useNavItems } from "../hooks/useNavItems";
 import { trackNumber } from "../utils/trackNumber";
 
 const TAB_ICON_SIZE = 20;
@@ -8,10 +9,11 @@ const TAB_STATE = { tab: true };
 
 const TabBar: React.FC = () => {
   const location = useLocation();
+  const navItems = useNavItems();
 
   return (
     <nav className="tab-btn-bar" aria-label="Library">
-      {NAV_ITEMS.map((item, i) => {
+      {navItems.map((item, i) => {
         const active = isNavItemActive(location.pathname, item);
         return (
           <Link

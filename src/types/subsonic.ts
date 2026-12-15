@@ -17,8 +17,10 @@ export interface SubsonicSong {
   parent: string;
   title: string;
   album: string;
+  albumId?: string;
   artist: string;
   track?: number;
+  discNumber?: number;
   year?: number;
   genre?: string;
   coverArt?: string;

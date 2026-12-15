@@ -7,6 +7,7 @@ import MediaTable, { MediaTableHeader } from "./MediaTable";
 import MediaTableRow from "./MediaTableRow";
 import StarActionButton from "./StarActionButton";
 import AddToPlaylistButton from "./AddToPlaylistButton";
+import SongDownloadButton from "./SongDownloadButton";
 
 const TABLE_HEADERS: MediaTableHeader[] = [
   { label: "Title" },
@@ -46,6 +47,7 @@ function songRow(props: SongCollectionProps, song: SubsonicSong, index: number) 
       onPlay={() => props.onPlay(song)}
       trailingAction={
         <>
+          <SongDownloadButton className="table-delete-btn" song={song} />
           <AddToPlaylistButton className="table-delete-btn" onClick={() => props.onAddToPlaylist(song)} />
           <StarActionButton starred={starred} onClick={(e) => props.toggleStar(song.id, "song", starred, e)} />
         </>

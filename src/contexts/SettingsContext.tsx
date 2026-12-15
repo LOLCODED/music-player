@@ -39,6 +39,8 @@ interface SettingsContextType {
   setWifiStreamQuality: (quality: StreamQuality) => void;
   cellularStreamQuality: StreamQuality;
   setCellularStreamQuality: (quality: StreamQuality) => void;
+  downloadQuality: StreamQuality;
+  setDownloadQuality: (quality: StreamQuality) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -112,6 +114,10 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const [cellularStreamQuality, setCellularStreamQualityState] = useState<StreamQuality>(() =>
     readStoredSetting('cellularStreamQuality', STREAM_QUALITIES, '192')
+  );
+
+  const [downloadQuality, setDownloadQualityState] = useState<StreamQuality>(() =>
+    readStoredSetting('downloadQuality', STREAM_QUALITIES, '320')
   );
 
   useEffect(() => {
@@ -188,6 +194,11 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     storeSetting('cellularStreamQuality', next);
   }, []);
 
+  const setDownloadQuality = useCallback((next: StreamQuality) => {
+    setDownloadQualityState(next);
+    storeSetting('downloadQuality', next);
+  }, []);
+
   const value = useMemo(
     () => ({
       isDarkMode,
@@ -206,6 +217,8 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setWifiStreamQuality,
       cellularStreamQuality,
       setCellularStreamQuality,
+      downloadQuality,
+      setDownloadQuality,
     }),
     [
       isDarkMode,
@@ -224,6 +237,8 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setWifiStreamQuality,
       cellularStreamQuality,
       setCellularStreamQuality,
+      downloadQuality,
+      setDownloadQuality,
     ]
   );
 
