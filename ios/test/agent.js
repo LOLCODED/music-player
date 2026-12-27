@@ -1,6 +1,12 @@
 (() => {
   const relay = "http://127.0.0.1:8410";
   const boot = Math.random().toString(36).slice(2);
+  const problems = (window.testProblems = []);
+  const note = (kind) => (...parts) => problems.push(`${kind}: ${parts.map((part) => part?.stack ?? part?.message ?? String(part)).join(" ")}`.slice(0, 400));
+  const logError = console.error;
+  console.error = (...parts) => { note("console")(...parts); logError.apply(console, parts); };
+  window.addEventListener("error", (event) => note("error")(event.error ?? event.message));
+  window.addEventListener("unhandledrejection", (event) => note("rejection")(event.reason));
   const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const AsyncFunction = (async () => {}).constructor;
 

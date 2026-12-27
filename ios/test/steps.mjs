@@ -49,7 +49,7 @@ export function createSteps({ app, publish, device, iosPart }) {
 
   async function play() {
     await goTo("/songs");
-    await app.until("a song to play", `const row = document.querySelector(".content-table-row"); if (!row) return false; row.click(); return true;`);
+    await app.until("a song to be queued", `${PLUGINS} if ((await NativePlayer.getState()).tracks.length) return true; document.querySelector(".content-table-row")?.click(); await new Promise((r) => setTimeout(r, 1500)); return false;`);
     await app.until("music", `${PLUGINS} const s = await NativePlayer.getState(); return s.playing && s.time > 1;`);
   }
 
@@ -136,5 +136,21 @@ export function createSteps({ app, publish, device, iosPart }) {
     expect("downloaded songs survive a new Mac build", await downloadKept());
   }
 
-  return { results, signIn, removeFromGappedPlaylist, keepADownload, play, needsMac, updateServer, forged, update, brokenUpdate, relaunch, switchAfterAway, newMacBuild };
+  async function explain() {
+    const facts = await app.run(`${PLUGINS} const s = await NativePlayer.getState(); return { page: location.pathname, mini: !!document.querySelector(".player-mini"), playing: s.playing, time: s.time, tracks: s.tracks.length, firstUrl: s.tracks[0]?.url.replace(/[?].*/, ""), stored: localStorage.getItem("deviceUpdates"), heading: document.querySelector(".update-summary")?.textContent, problems: window.testProblems };`).catch((error) => error.message);
+    console.log("  app says", JSON.stringify(facts, null, 1));
+  }
+
+  async function attempt(name, ...args) {
+    try {
+      await steps[name](...args);
+    } catch (error) {
+      expect(`${name}: ${error.message}`, false);
+      device.screenshot(`stopped-${name}`);
+      await explain();
+    }
+  }
+
+  const steps = { signIn, removeFromGappedPlaylist, keepADownload, play, needsMac, updateServer, forged, update, brokenUpdate, relaunch, switchAfterAway, newMacBuild };
+  return { results, attempt };
 }

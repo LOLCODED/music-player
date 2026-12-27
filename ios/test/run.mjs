@@ -69,15 +69,10 @@ async function main() {
   const steps = createSteps({ app, device, iosPart: readParts().ios.version, publish: (...args) => publish(feed, ...args) });
   try {
     device.start();
-    await steps.signIn();
-    await steps.removeFromGappedPlaylist(playlistId);
-    await steps.keepADownload((await songs())[0]);
-    await steps.play();
-    for (const step of ["needsMac", "updateServer", "forged", "update", "brokenUpdate", "relaunch", "switchAfterAway", "newMacBuild"]) await steps[step]();
-  } catch (error) {
-    device.screenshot("stopped");
-    steps.results.push({ what: error.message, passed: false });
-    console.log(`FAIL ${error.message}`);
+    await steps.attempt("signIn");
+    await steps.attempt("removeFromGappedPlaylist", playlistId);
+    await steps.attempt("keepADownload", (await songs())[0]);
+    for (const step of ["play", "needsMac", "updateServer", "forged", "update", "brokenUpdate", "relaunch", "switchAfterAway", "newMacBuild"]) await steps.attempt(step);
   } finally {
     app.close();
     stopFront();
