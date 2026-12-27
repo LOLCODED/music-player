@@ -4,7 +4,7 @@ import path from "node:path";
 import { readParts } from "../../scripts/parts.mjs";
 import { buildRelease, buildWeb, publish, useTestKey } from "./builds.mjs";
 import { startFront } from "./front.mjs";
-import { makeGappedPlaylist, songs, startNavidrome } from "./navidrome.mjs";
+import { makeGappedPlaylist, startNavidrome } from "./navidrome.mjs";
 import { startRelay } from "./relay.mjs";
 import { createSteps } from "./steps.mjs";
 
@@ -71,7 +71,7 @@ async function main() {
     device.start();
     if (!(await steps.attempt("signIn"))) return;
     await steps.attempt("removeFromGappedPlaylist", playlistId);
-    await steps.attempt("keepADownload", (await songs())[0]);
+    await steps.attempt("keepADownload");
     for (const step of ["play", "needsMac", "updateServer", "forged", "update", "brokenUpdate", "relaunch", "switchAfterAway", "newMacBuild"]) await steps.attempt(step);
   } finally {
     app.close();

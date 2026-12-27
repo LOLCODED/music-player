@@ -41,12 +41,14 @@ export function createSteps({ app, publish, device, iosPart }) {
     expect("removing a song from a playlist with an unavailable one removes that song", left.join() === "Tone 1,Tone 3,Tone 5", left);
   }
 
-  async function keepADownload(song) {
-    const url = `${login.serverUrl}/rest/download.view?u=${login.username}&t=${login.token}&s=${login.salt}&v=1.16.1&c=test&id=${song.id}`;
-    await app.run(`${PLUGINS} await Downloads.enqueue({ items: [{ file: "test/keep.mp3", url: ${JSON.stringify(url)} }] });`);
-    await app.until("the download", `${PLUGINS} return (await Downloads.getStatus()).files["test/keep.mp3"] > 0;`);
+  async function keepADownload() {
+    await goTo("/songs");
+    await app.until("a download button", `const b = document.querySelector(".download-status.is-none"); if (!b) return false; b.click(); return true;`);
+    await app.until("the download choice", `const b = [...document.querySelectorAll(".btn-primary")].find((x) => /download/i.test(x.textContent)); if (!b || b.disabled) return false; b.click(); return true;`);
+    await app.until("the download", `return !!document.querySelector(".download-status.is-downloaded");`, Boolean, 60_000);
+    expect("a song can be downloaded", await downloadKept());
   }
-  const downloadKept = () => app.run(`${PLUGINS} return (await Downloads.getStatus()).files["test/keep.mp3"] > 0;`);
+  const downloadKept = () => app.run(`${PLUGINS} return Object.values((await Downloads.getStatus()).files).some((bytes) => bytes > 100000);`);
 
   async function play() {
     await goTo("/songs");
