@@ -3,7 +3,7 @@ name: iOS updater test
 on:
   workflow_dispatch:
   push:
-    branches: [main, in-app-updater]
+    branches: [main]
     paths:
       - 'ios/**'
       - 'parts.json'
