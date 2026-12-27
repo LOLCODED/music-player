@@ -23,6 +23,7 @@ export function createSteps({ app, publish, device, iosPart }) {
   };
 
   async function signIn() {
+    await app.until("the app to open", "return true;", Boolean, 120_000);
     await app.run(`localStorage.setItem("subsonicConfig", ${JSON.stringify(JSON.stringify(login))});`);
     await goTo("/songs");
     await app.until("the songs", `return document.querySelectorAll(".content-table-row").length;`);
@@ -144,10 +145,12 @@ export function createSteps({ app, publish, device, iosPart }) {
   async function attempt(name, ...args) {
     try {
       await steps[name](...args);
+      return true;
     } catch (error) {
       expect(`${name}: ${error.message}`, false);
       device.screenshot(`stopped-${name}`);
       await explain();
+      return false;
     }
   }
 

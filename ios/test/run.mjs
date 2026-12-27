@@ -69,7 +69,7 @@ async function main() {
   const steps = createSteps({ app, device, iosPart: readParts().ios.version, publish: (...args) => publish(feed, ...args) });
   try {
     device.start();
-    await steps.attempt("signIn");
+    if (!(await steps.attempt("signIn"))) return;
     await steps.attempt("removeFromGappedPlaylist", playlistId);
     await steps.attempt("keepADownload", (await songs())[0]);
     for (const step of ["play", "needsMac", "updateServer", "forged", "update", "brokenUpdate", "relaunch", "switchAfterAway", "newMacBuild"]) await steps.attempt(step);
@@ -77,10 +77,11 @@ async function main() {
     app.close();
     stopFront();
     server.kill();
+    const failed = steps.results.filter(({ passed }) => !passed);
+    console.log(`${steps.results.length - failed.length} passed, ${failed.length} failed`);
+    process.exitCode = failed.length ? 1 : 0;
   }
-  const failed = steps.results.filter(({ passed }) => !passed);
-  console.log(`${steps.results.length - failed.length} passed, ${failed.length} failed`);
-  process.exit(failed.length ? 1 : 0);
 }
 
 await main();
+process.exit();
