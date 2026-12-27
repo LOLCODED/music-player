@@ -17,6 +17,8 @@ import {
   deletePlaylist,
   addToPlaylist,
   removeFromPlaylist,
+  getUnavailableCount,
+  PlaylistRemoval,
 } from "./SubsonicPlaylistService";
 
 export type { SubsonicAlbum, SubsonicSong, SubsonicPlaylist } from "../types/subsonic";
@@ -65,8 +67,10 @@ export function createSubsonicService(config: SubsonicConfig) {
     deletePlaylist: (id: string) => deletePlaylist(config, salt, id),
     addToPlaylist: (playlistId: string, songIds: string[]) =>
       addToPlaylist(config, salt, playlistId, songIds),
-    removeFromPlaylist: (playlistId: string, songIndexesToRemove: number[]) =>
-      removeFromPlaylist(config, salt, playlistId, songIndexesToRemove),
+    removeFromPlaylist: (removal: PlaylistRemoval) =>
+      removeFromPlaylist(config, salt, removal),
+    getUnavailableCount: (playlistId: string, visibleCount: number) =>
+      getUnavailableCount(config, salt, playlistId, visibleCount),
     star: (id: string, type: StarableType) => star(config, salt, id, type),
     unstar: (id: string, type: StarableType) => unstar(config, salt, id, type),
     getStarred: () => getStarred(config, salt),

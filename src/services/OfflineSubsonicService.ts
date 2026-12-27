@@ -107,6 +107,7 @@ export function createOfflineSubsonicService(connection: string): SubsonicServic
     deletePlaylist: offlineFailure,
     addToPlaylist: offlineFailure,
     removeFromPlaylist: offlineFailure,
+    getUnavailableCount: async () => 0,
     star: offlineFailure,
     unstar: offlineFailure,
     getStarred: async () => ({

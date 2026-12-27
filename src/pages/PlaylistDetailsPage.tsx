@@ -11,6 +11,7 @@ import { clearCachedState } from "../hooks/usePageCache";
 import { useStarToggle } from "../hooks/useStarToggle";
 import { useToast } from "../hooks/useToast";
 import { formatTotalDuration } from "../utils/duration";
+import { removeSongMessage, unavailableLabel } from "../utils/unavailableSongs";
 import { toErrorMessage } from "../utils/errors";
 import CenteredSpinner from "../components/CenteredSpinner";
 import DetailHeader from "../components/DetailHeader";
@@ -36,7 +37,7 @@ const PlaylistDetailsPage: React.FC = () => {
   const [confirmRemove, setConfirmRemove] =
     useState<{ song: SubsonicSong; index: number } | null>(null);
 
-  const { playlist, songs, loading, removeSong, refresh, getCoverArtUrl } =
+  const { playlist, songs, unavailableCount, loading, removeSong, refresh, getCoverArtUrl } =
     usePlaylistDetails(id, subsonicService, showToast);
   const handleCoverUploaded = useCallback(() => {
     clearCachedState(subsonicService, "playlists:");
@@ -88,7 +89,11 @@ const PlaylistDetailsPage: React.FC = () => {
                 imageUrl={getCoverArtUrl(playlist.coverArt)}
                 title={playlist.name}
                 metaLines={[
-                  `${playlist.songCount} songs · ${formatTotalDuration(playlist.duration)}`,
+                  [
+                    `${playlist.songCount} songs`,
+                    formatTotalDuration(playlist.duration),
+                    unavailableLabel(unavailableCount),
+                  ].filter(Boolean).join(" · "),
                   playlist.comment ?? "",
                 ]}
                 actions={
@@ -194,7 +199,7 @@ const PlaylistDetailsPage: React.FC = () => {
       {confirmRemove && (
         <ConfirmDialog
           title="Remove Song"
-          message={`Remove "${confirmRemove.song.title}" from this playlist?`}
+          message={removeSongMessage(confirmRemove.song.title, unavailableCount)}
           confirmLabel="Remove"
           destructive
           onConfirm={() => handleRemoveSong(confirmRemove.index)}

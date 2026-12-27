@@ -79,8 +79,16 @@ export async function subsonicGet<T>(
   url: string,
   signal?: AbortSignal
 ): Promise<SubsonicOkPayload<T>> {
+  return subsonicFetch<T>(url, { signal });
+}
+
+async function subsonicFetch<T>(
+  url: string,
+  init: RequestInit
+): Promise<SubsonicOkPayload<T>> {
   const response = await fetch(url, {
-    signal: signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    ...init,
+    signal: init.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) {
     throw new SubsonicError(`Server responded with HTTP ${response.status}`);
@@ -106,6 +114,17 @@ export function request<T>(
   params?: Record<string, QueryValue | QueryValue[]>
 ): Promise<SubsonicOkPayload<T>> {
   return subsonicGet<T>(buildActionUrl(config, salt, action, params));
+}
+
+// Long id lists can overflow a proxy's URL limit, so they go in a form body.
+export function requestPost<T>(
+  config: SubsonicConfig,
+  salt: string,
+  action: string,
+  params?: Record<string, QueryValue | QueryValue[]>
+): Promise<SubsonicOkPayload<T>> {
+  const [url, body] = buildActionUrl(config, salt, action, params).split("?");
+  return subsonicFetch<T>(url, { method: "POST", body: new URLSearchParams(body) });
 }
 
 export function toArray<T>(value: T | T[] | undefined): T[] {

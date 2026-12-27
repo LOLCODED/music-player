@@ -1,6 +1,6 @@
 import { SubsonicConfig } from "../config/subsonic";
 import { SubsonicPlaylist, SubsonicSong } from "../types/subsonic";
-import { request, toArray, SubsonicError } from "./SubsonicBase";
+import { request, requestPost, toArray, SubsonicError } from "./SubsonicBase";
 
 export async function getPlaylists(
   config: SubsonicConfig,
@@ -65,14 +65,46 @@ export async function addToPlaylist(
   });
 }
 
-export async function removeFromPlaylist(
+// Navidrome leaves songs whose file is missing out of getPlaylist but still
+// counts them, in songCount and in the positions updatePlaylist removes by.
+export async function getUnavailableCount(
   config: SubsonicConfig,
   salt: string,
   playlistId: string,
-  songIndexesToRemove: number[]
+  visibleCount: number
+): Promise<number> {
+  const playlists = await getPlaylists(config, salt);
+  const total = playlists.find((p) => p.id === playlistId)?.songCount ?? visibleCount;
+  return Math.max(0, total - visibleCount);
+}
+
+export interface PlaylistRemoval {
+  playlistId: string;
+  songId: string;
+  index: number;
+  clearUnavailable: boolean;
+}
+
+export async function removeFromPlaylist(
+  config: SubsonicConfig,
+  salt: string,
+  { playlistId, songId, index, clearUnavailable }: PlaylistRemoval
 ): Promise<void> {
-  await request(config, salt, "updatePlaylist", {
+  const { songs } = await getPlaylist(config, salt, playlistId);
+  if (songs[index]?.id !== songId) {
+    throw new SubsonicError("This playlist has changed. Reload it and try again");
+  }
+  const unavailable = await getUnavailableCount(config, salt, playlistId, songs.length);
+  if (unavailable === 0) {
+    await request(config, salt, "updatePlaylist", { playlistId, songIndexToRemove: index });
+    return;
+  }
+  if (!clearUnavailable) {
+    throw new SubsonicError("Some songs here are unavailable now. Reload the playlist and try again");
+  }
+  await requestPost(config, salt, "updatePlaylist", {
     playlistId,
-    songIndexToRemove: songIndexesToRemove,
+    songIndexToRemove: Array.from({ length: songs.length + unavailable }, (_, position) => position),
+    songIdToAdd: songs.filter((_, position) => position !== index).map((song) => song.id),
   });
 }
