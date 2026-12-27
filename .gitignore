@@ -29,3 +29,7 @@ yarn-error.log*
 
 # Optional eslint cache
 .eslintcache
+/ios/test/out
+*.pem
+!update-key.pub.pem
+/release

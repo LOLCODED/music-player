@@ -5,8 +5,16 @@ services:
     ports:
       - "4533:80"
     restart: unless-stopped
+    # Uncomment to update from inside the app: the address of your music server.
+    # environment:
+    #   SUBSONIC_URL: http://navidrome:4533
+    # volumes:
+    #   - cascade_updates:/var/lib/cascade
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost/"]
       interval: 30s
       timeout: 5s
       retries: 3
+
+# volumes:
+#   cascade_updates:

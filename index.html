@@ -27,6 +27,56 @@
 
 <body>
   <div id="root"></div>
+  <script>
+    addEventListener("load", function () {
+      if (window.Capacitor && window.Capacitor.isNativePlatform()) return;
+      setTimeout(offerWayBack, 10000);
+    });
+
+    function storedLogin() {
+      try {
+        return JSON.parse(sessionStorage.getItem("subsonicConfig") || localStorage.getItem("subsonicConfig")) || {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function goBack(message) {
+      var login = storedLogin();
+      var headers = {
+        "X-Subsonic-User": encodeURIComponent(login.username || ""),
+        "X-Subsonic-Token": login.token || "",
+        "X-Subsonic-Salt": login.salt || "",
+      };
+      fetch("/updater/rollback", { method: "POST", headers: headers }).then(function (response) {
+        if (response.ok) return location.reload();
+        message.textContent = "Only an admin of the music server can go back, signed in on this browser.";
+      }, function () {
+        message.textContent = "The server could not be reached.";
+      });
+    }
+
+    function offerWayBack() {
+      if (document.documentElement.dataset.started) return;
+      var panel = document.createElement("div");
+      panel.style.cssText = "position:fixed;inset:0;display:grid;place-content:center;justify-items:start;gap:16px;padding:24px;background:#0a0a0a;color:#ededed;font:16px system-ui";
+      var message = document.createElement("p");
+      message.textContent = "Cascade did not start.";
+      panel.append(message, button("Reload", function () { location.reload(); }));
+      document.body.append(panel);
+      fetch("/updater/status").then(function (response) { return response.json(); }).then(function (status) {
+        if (status.previous) panel.append(button("Go back to " + status.previous, function () { goBack(message); }));
+      }, function () {});
+    }
+
+    function button(label, onClick) {
+      var element = document.createElement("button");
+      element.textContent = label;
+      element.style.cssText = "padding:12px 20px;border:0;background:#ededed;color:#0a0a0a;font:700 14px system-ui;cursor:pointer";
+      element.onclick = onClick;
+      return element;
+    }
+  </script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

@@ -1,0 +1,33 @@
+.update-hero { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 18px; padding: 22px 0 18px; }
+.update-version { font-size: clamp(76px, 13vw, 150px); font-weight: 800; line-height: 0.8; letter-spacing: -0.06em; }
+.update-summary { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--fg-muted); }
+.update-summary strong { font-size: 15px; color: var(--fg); }
+.update-action { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 18px 0 4px; }
+.update-action .btn { padding: 13px 22px; font-size: 13px; }
+.update-action span { flex: 1 1 200px; font-size: 12px; line-height: 1.45; color: var(--fg-muted); }
+.update-error { padding-top: 12px; font-size: 13px; color: var(--error); }
+
+.update-row { display: flex; align-items: center; min-height: 36px; padding: 13px 0; font-size: 14px; border-bottom: 1px dashed var(--dash, var(--border)); }
+.update-row.is-head { min-height: 0; padding: 18px 0 7px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); border-bottom: 3px solid var(--fg); }
+.update-row-num { flex: 0 0 36px; font-size: 11px; color: var(--fg-dim); }
+.update-row-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.update-row-text small,
+.update-row-text code { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; color: var(--fg-muted); user-select: text; -webkit-user-select: text; }
+.update-row-version { margin-left: 12px; font-size: 13px; white-space: nowrap; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.update-row-version strong { color: var(--fg); }
+.update-row .settings-pill { margin-left: 12px; }
+
+.update-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 700; color: var(--fg); border-bottom: 1px dashed var(--dash, var(--border)); }
+.update-notice-version { color: var(--accent); font-variant-numeric: tabular-nums; }
+.sidebar .update-notice { margin: 0 20px; padding: 12px 0; border-top: 3px solid var(--fg); }
+.sidebar-footer { display: flex; flex-direction: column; margin-top: auto; }
+.page-header .update-notice { width: 100%; min-height: 44px; }
+
+body[data-skin="default"] .update-body { padding: 0 32px 32px; }
+
+@media (min-width: 768px) and (min-height: 500px) {
+  .page-header .update-notice { display: none; }
+}
+@media (max-width: 767px), (max-height: 499px) {
+  body[data-skin="default"] .update-body { padding: 0 16px 24px; }
+}

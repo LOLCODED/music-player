@@ -7,6 +7,7 @@ import PlaylistDetailsPage from "../pages/PlaylistDetailsPage";
 import SongsPage from "../pages/SongsPage";
 import FavoritesPage from "../pages/FavoritesPage";
 import SettingsPage from "../pages/SettingsPage";
+import UpdatesPage from "../pages/UpdatesPage";
 import DownloadsPage from "../pages/DownloadsPage";
 import OfflineHomePage from "../pages/OfflineHomePage";
 import { OFFLINE_HOME_ITEM } from "./navItems";
@@ -36,6 +37,7 @@ function renderRoutes(location: Location) {
       <Route path="/favorites" element={<FavoritesPage />} />
       <Route path="/connections" element={<ConnectionsPage />} />
       <Route path="/settings" element={<SettingsPage />} />
+      <Route path="/updates" element={<UpdatesPage />} />
       <Route path="/downloads" element={<DownloadsPage />} />
       <Route path={OFFLINE_HOME_ITEM.to} element={<OfflineHomePage />} />
       <Route path="*" element={<HomeRedirect />} />

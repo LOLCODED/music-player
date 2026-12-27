@@ -1,4 +1,4 @@
-name: Build and Publish Docker Image
+name: Publish release
 
 on:
   release:
@@ -10,6 +10,44 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  app-update:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check the tag matches package.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test "$TAG" = "v$(node -p "require('./package.json').version")"
+
+      - run: npm ci
+      - run: npm run parts check
+      - run: npm run build
+
+      - name: Sign the update
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          RELEASE_NOTES: ${{ github.event.release.body }}
+        run: node scripts/build-update.mjs release
+
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$TAG" release/*.zip --clobber
+          gh release upload "$TAG" release/cascade-update.json --clobber
+
   build-and-push:
     runs-on: ubuntu-latest
     permissions:

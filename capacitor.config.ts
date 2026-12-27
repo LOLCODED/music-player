@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { CapacitorConfig } from '@capacitor/cli';
 import { KeyboardResize } from '@capacitor/keyboard';
 
@@ -14,6 +15,8 @@ const config: CapacitorConfig = {
     scrollEnabled: false,
   },
   plugins: {
+    // A downloaded version that has not reported a good start by then is dropped.
+    LiveUpdate: { publicKey: readFileSync('update-key.pub.pem', 'utf8'), readyTimeout: 15000 },
     // Native HTTP: the app's capacitor:// origin isn't on servers' CORS lists.
     CapacitorHttp: { enabled: true },
     // Shrink the whole web view above the keyboard, so bottom sheets and focused fields stay visible.

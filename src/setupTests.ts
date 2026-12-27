@@ -1,8 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 
 // jsdom does not implement matchMedia.
-window.matchMedia =
-  window.matchMedia ||
+if (typeof window !== 'undefined') window.matchMedia ??=
   ((query: string): MediaQueryList =>
     ({
       matches: false,

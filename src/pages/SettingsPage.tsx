@@ -7,6 +7,7 @@ import { useIsDesktop } from "../hooks/useIsDesktop";
 import { LayoutDiagram } from "../components/LayoutDiagram";
 import { LAYOUT_OPTIONS, FLOATER_CORNERS } from "../components/layoutOptions";
 import SkinPicker from "../components/SkinPicker";
+import { useUpdates } from "../contexts/UpdatesContext";
 import PageTitle from "../components/PageTitle";
 import ChoiceOption from "../components/ChoiceOption";
 
@@ -220,6 +221,22 @@ const DesktopLayoutSection: React.FC = () => {
   );
 };
 
+const VersionSection: React.FC = () => {
+  const { state } = useUpdates();
+  const navigate = useNavigate();
+  return (
+    <>
+      <div className="settings-section-label">Version</div>
+      <div className="settings-row">
+        <span>Cascade {state.version}</span>
+        <button className="settings-pill" onClick={() => navigate("/updates")}>
+          Updates
+        </button>
+      </div>
+    </>
+  );
+};
+
 const SettingsPage: React.FC = () => {
   const { mobilePlayerPosition, setMobilePlayerPosition, skin } = useSettings();
   const isDesktop = useIsDesktop();
@@ -250,6 +267,7 @@ const SettingsPage: React.FC = () => {
             <PillGroup label="Mini player position" options={MOBILE_POSITIONS} selected={mobilePlayerPosition} onSelect={setMobilePlayerPosition} />
           </>
         )}
+        <VersionSection />
       </div>
     </div>
   );

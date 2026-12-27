@@ -25,6 +25,9 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      - name: App and container part numbers
+        run: npm run parts check
+
       - name: Unit tests
         run: npm run test.unit
 

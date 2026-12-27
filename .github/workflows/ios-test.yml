@@ -1,0 +1,49 @@
+name: iOS updater test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, in-app-updater]
+    paths:
+      - 'ios/**'
+      - 'parts.json'
+      - 'capacitor.config.ts'
+      - 'src/services/deviceUpdater.ts'
+      - 'src/hooks/useDeviceUpdates.ts'
+      - '.github/workflows/ios-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Get Navidrome and ffmpeg
+        env:
+          NAVIDROME: 0.63.2
+        run: |
+          mkdir -p ios/test/out/bin
+          curl -fsSL "https://github.com/navidrome/navidrome/releases/download/v${NAVIDROME}/navidrome_${NAVIDROME}_darwin_arm64.tar.gz" | tar xz -C ios/test/out/bin
+          brew install --quiet ffmpeg
+
+      - name: Update, break and recover the app in the simulator
+        env:
+          NAVIDROME_BIN: ios/test/out/bin/navidrome
+        run: node ios/test/run.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: ios/test/out/*.png
