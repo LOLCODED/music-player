@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { readParts } from "../../scripts/parts.mjs";
 import { buildRelease, buildWeb, publish, useTestKey } from "./builds.mjs";
+import { startFront } from "./front.mjs";
 import { makeGappedPlaylist, songs, startNavidrome } from "./navidrome.mjs";
 import { startRelay } from "./relay.mjs";
 import { createSteps } from "./steps.mjs";
@@ -62,6 +63,7 @@ async function main() {
   const { server, music } = await startNavidrome(process.env.NAVIDROME_BIN, path.join(out, "navidrome"));
   const playlistId = await makeGappedPlaylist(music);
   publish(feed, null);
+  const stopFront = startFront(out);
   const app = await startRelay(feed);
   const device = createDevice(process.env.SIMULATOR ?? "iPhone 17 Pro");
   const steps = createSteps({ app, device, iosPart: readParts().ios.version, publish: (...args) => publish(feed, ...args) });
@@ -71,13 +73,14 @@ async function main() {
     await steps.removeFromGappedPlaylist(playlistId);
     await steps.keepADownload((await songs())[0]);
     await steps.play();
-    for (const step of ["needsMac", "forged", "update", "brokenUpdate", "relaunch", "switchAfterAway", "newMacBuild"]) await steps[step]();
+    for (const step of ["needsMac", "updateServer", "forged", "update", "brokenUpdate", "relaunch", "switchAfterAway", "newMacBuild"]) await steps[step]();
   } catch (error) {
     device.screenshot("stopped");
     steps.results.push({ what: error.message, passed: false });
     console.log(`FAIL ${error.message}`);
   } finally {
     app.close();
+    stopFront();
     server.kill();
   }
   const failed = steps.results.filter(({ passed }) => !passed);

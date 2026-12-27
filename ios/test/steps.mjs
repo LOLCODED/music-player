@@ -61,6 +61,14 @@ export function createSteps({ app, publish, device, iosPart }) {
     device.screenshot("needs-mac");
   }
 
+  async function updateServer() {
+    const servedByServer = async () => (await (await fetch(`${login.serverUrl}/version.json`)).json()).version;
+    await app.until("the server's own button", `const row = [...document.querySelectorAll(".update-row")].find((r) => r.textContent.includes("Server")); const b = row?.querySelector("button"); if (!b || b.disabled) return false; b.click(); return true;`);
+    await app.until("the server update", `return [...document.querySelectorAll(".update-row")].some((r) => r.textContent.includes("Up to date"));`);
+    expect("the server can be updated from the iPhone", (await servedByServer()) === "1.6.0", await servedByServer());
+    expect("which leaves the iPhone on its own version", (await running()) === "1.5.0");
+  }
+
   async function forged() {
     publish("1.6.0", (_, bundle) => {
       const bytes = readFileSync(bundle);
@@ -128,5 +136,5 @@ export function createSteps({ app, publish, device, iosPart }) {
     expect("downloaded songs survive a new Mac build", await downloadKept());
   }
 
-  return { results, signIn, removeFromGappedPlaylist, keepADownload, play, needsMac, forged, update, brokenUpdate, relaunch, switchAfterAway, newMacBuild };
+  return { results, signIn, removeFromGappedPlaylist, keepADownload, play, needsMac, updateServer, forged, update, brokenUpdate, relaunch, switchAfterAway, newMacBuild };
 }

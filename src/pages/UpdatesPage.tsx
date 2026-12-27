@@ -90,6 +90,7 @@ const UpdatesPage: React.FC = () => {
   return (
     <div className="page">
       <div className="page-header">
+        <span className="page-header-title update-header-title desktop-only">Updates</span>
         <PageTitle title="Updates" />
       </div>
       <div className="settings-body update-body">

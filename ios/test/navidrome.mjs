@@ -2,6 +2,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, renameSync } from "node:fs";
 import path from "node:path";
+import { FRONT } from "./front.mjs";
 import { pause } from "./relay.mjs";
 
 export const SERVER = process.env.NAVIDROME_URL ?? "http://127.0.0.1:4533";
@@ -10,7 +11,7 @@ const PASSWORD = "testpass";
 const salt = "abc";
 const token = createHash("md5").update(PASSWORD + salt).digest("hex");
 
-export const login = { serverUrl: SERVER, username: USER, token, salt, appName: "CascadeMusicPlayer", apiVersion: "1.16.1" };
+export const login = { serverUrl: process.env.APP_SERVER_URL ?? FRONT, username: USER, token, salt, appName: "CascadeMusicPlayer", apiVersion: "1.16.1" };
 
 export async function subsonic(action, params = {}) {
   const query = new URLSearchParams({ u: USER, t: token, s: salt, v: "1.16.1", c: "test", f: "json" });
