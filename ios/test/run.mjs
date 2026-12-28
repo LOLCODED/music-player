@@ -47,7 +47,7 @@ function createDevice(name) {
       const newer = path.join(out, "Newer.app");
       cpSync(built, newer, { recursive: true });
       cpSync(path.join(out, "newer-web"), path.join(newer, "public"), { recursive: true });
-      plist(path.join(newer, "Info.plist"), "Set :CFBundleShortVersionString 1.8.0");
+      plist(path.join(newer, "Info.plist"), "Set :CFBundleShortVersionString 99.0.0");
       sh("codesign", ["--force", "--sign", "-", "--preserve-metadata=entitlements", newer]);
       simctl("terminate", name, APP_ID);
       install(newer);

@@ -11,7 +11,7 @@ export function createSteps({ app, publish, device, iosPart }) {
     results.push({ what, passed });
     console.log(`${passed ? "PASS" : "FAIL"} ${what}${detail === "" ? "" : ` (${JSON.stringify(detail)})`}`);
   };
-  const click = (label) => app.until(`the ${label} button`, `const b = ${button(label)}; if (!b || b.disabled) return false; b.click(); return true;`);
+  const click = (label) => app.until(`the ${label} button`, `const b = ${button(label)}; if (!b || b.disabled) return false; setTimeout(() => b.click(), 50); return true;`);
   const text = (selector) => `return document.querySelector(${JSON.stringify(selector)})?.textContent ?? null;`;
   const goTo = (route) => app.run(`setTimeout(() => { location.href = ${JSON.stringify(route)}; }, 50);`).then(() => pause(2500));
   const heading = () => app.run(text(".update-summary strong"));
@@ -24,7 +24,7 @@ export function createSteps({ app, publish, device, iosPart }) {
 
   async function signIn() {
     await app.until("the app to open", "return true;", Boolean, 120_000);
-    await app.run(`localStorage.setItem("subsonicConfig", ${JSON.stringify(JSON.stringify(login))});`);
+    await app.until("the sign-in", `localStorage.setItem("subsonicConfig", ${JSON.stringify(JSON.stringify(login))}); return true;`);
     await goTo("/songs");
     await app.until("the songs", `return document.querySelectorAll(".content-table-row").length;`);
     expect("the built-in version runs", (await running()) === "1.5.0", await running());

@@ -49,8 +49,12 @@ export async function startRelay(feedDirectory) {
     const deadline = Date.now() + timeoutMs;
     let last;
     while (Date.now() < deadline) {
-      last = await run(code, 5_000).catch((error) => error.message);
-      if (accept(last)) return last;
+      try {
+        last = await run(code, 5_000);
+        if (accept(last)) return last;
+      } catch (error) {
+        last = error.message;
+      }
       await pause(400);
     }
     throw new Error(`Timed out waiting for ${what}. Last answer: ${JSON.stringify(last)}`);
